@@ -38,15 +38,15 @@ A powerful cross-platform command-line tool that converts natural language instr
 **Linux/macOS:**
 ```bash
 # Clone and install in one step
-git clone <repository-url> km4sh && cd km4sh && chmod +x install_oneclick.sh && ./install_oneclick.sh
+git clone <repository-url> km4sh && cd km4sh && chmod +x scripts/install_oneclick.sh && ./scripts/install_oneclick.sh
 ```
 
 **Or manually:**
 ```bash
 git clone <repository-url>
 cd km4sh
-chmod +x install_oneclick.sh
-./install_oneclick.sh
+chmod +x scripts/install_oneclick.sh
+./scripts/install_oneclick.sh
 ```
 
 This will automatically:

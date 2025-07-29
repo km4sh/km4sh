@@ -227,8 +227,8 @@ def test_installation_script():
     """Test installation script"""
     print("📦 Testing installation script...")
     
-    if os.path.exists("install_oneclick.sh"):
-        result = run_command(["bash", "install_oneclick.sh", "--dry-run"])
+    if os.path.exists("scripts/install_oneclick.sh"):
+        result = run_command(["bash", "scripts/install_oneclick.sh", "--dry-run"])
         if result and result.returncode == 0:
             print("✅ Installation script works")
         else:
