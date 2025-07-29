@@ -276,20 +276,155 @@ class PersonalizationManager:
             print(_("setup_cancelled"))
             return
         
+        # Get custom prompt additions
+        print(f"\n{_('custom_prompt_question')}")
+        print(_("custom_prompt_description"))
+        print(_("custom_prompt_examples"))
+        print("Enter custom prompt additions (one per line, empty line to finish):")
+        
+        custom_prompts = []
+        try:
+            while True:
+                line = input("> ").strip()
+                if not line:
+                    break
+                custom_prompts.append(line)
+        except (EOFError, KeyboardInterrupt):
+            print(_("setup_cancelled"))
+            return
+        
+        if custom_prompts:
+            self.config['custom_prompts']['system_prompt_additions'] = custom_prompts
+            print(f"✅ Added {len(custom_prompts)} custom prompt additions")
+        
         # Save configuration
         self.save_config()
         print(f"\n{_('personalization_setup_complete')}")
         print(f"{_('config_location')}: {self.config_file}")
     
+    def setup_custom_prompts(self):
+        """Interactive setup for custom prompts only"""
+        print(_("custom_prompt_wizard_start"))
+        print("=" * 50)
+        
+        print(_("custom_prompt_description"))
+        print(_("custom_prompt_examples"))
+        
+        # Show current custom prompts if any
+        current_prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
+        if current_prompts:
+            print(f"\n📋 Current custom prompts ({len(current_prompts)}):")
+            for i, prompt in enumerate(current_prompts, 1):
+                print(f"  {i}. {prompt}")
+        
+        print(f"\n{_('custom_prompt_options')}")
+        print("1. Add new custom prompt")
+        print("2. Remove existing custom prompt") 
+        print("3. Clear all custom prompts")
+        print("4. List all custom prompts")
+        print("5. Exit")
+        
+        try:
+            choice = input(_("enter_choice") + ": ").strip()
+            
+            if choice == '1':
+                self._add_custom_prompt()
+            elif choice == '2':
+                self._remove_custom_prompt()
+            elif choice == '3':
+                self._clear_custom_prompts()
+            elif choice == '4':
+                self._list_custom_prompts()
+            elif choice == '5':
+                return
+            else:
+                print(_("invalid_choice"))
+                return self.setup_custom_prompts()  # Recursive call for invalid choice
+                
+        except (EOFError, KeyboardInterrupt):
+            print(_("setup_cancelled"))
+            return
+    
+    def _add_custom_prompt(self):
+        """Add a new custom prompt"""
+        print(_("add_custom_prompt_instruction"))
+        try:
+            prompt = input("> ").strip()
+            if prompt:
+                prompts = self.config.setdefault('custom_prompts', {}).setdefault('system_prompt_additions', [])
+                prompts.append(prompt)
+                self.save_config()
+                print(f"✅ {_('custom_prompt_added')}: {prompt}")
+            else:
+                print(_("empty_prompt_ignored"))
+        except (EOFError, KeyboardInterrupt):
+            print(_("setup_cancelled"))
+    
+    def _remove_custom_prompt(self):
+        """Remove an existing custom prompt"""
+        prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
+        if not prompts:
+            print(_("no_custom_prompts"))
+            return
+        
+        print(_("select_prompt_to_remove"))
+        for i, prompt in enumerate(prompts, 1):
+            print(f"  {i}. {prompt}")
+        
+        try:
+            choice = input(_("enter_choice") + ": ").strip()
+            idx = int(choice) - 1
+            if 0 <= idx < len(prompts):
+                removed = prompts.pop(idx)
+                self.save_config()
+                print(f"✅ {_('custom_prompt_removed')}: {removed}")
+            else:
+                print(_("invalid_choice"))
+        except (ValueError, EOFError, KeyboardInterrupt):
+            print(_("setup_cancelled"))
+    
+    def _clear_custom_prompts(self):
+        """Clear all custom prompts"""
+        prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
+        if not prompts:
+            print(_("no_custom_prompts"))
+            return
+        
+        try:
+            confirm = input(f"{_('confirm_clear_prompts')} (y/N): ").strip().lower()
+            if confirm in ['y', 'yes']:
+                self.config['custom_prompts']['system_prompt_additions'] = []
+                self.save_config()
+                print(f"✅ {_('all_prompts_cleared')}")
+            else:
+                print(_("operation_cancelled"))
+        except (EOFError, KeyboardInterrupt):
+            print(_("setup_cancelled"))
+    
+    def _list_custom_prompts(self):
+        """List all current custom prompts"""
+        prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
+        if not prompts:
+            print(_("no_custom_prompts"))
+            return
+        
+        print(f"\n📋 {_('current_custom_prompts')} ({len(prompts)}):")
+        for i, prompt in enumerate(prompts, 1):
+            print(f"  {i}. {prompt}")
+        print()
+    
     def get_config_summary(self) -> Dict[str, Any]:
         """Get a summary of current configuration"""
+        custom_prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         return {
             'config_file': str(self.config_file),
             'work_environment': self.config.get('personal_context', {}).get('work_environment'),
             'experience_level': self.config.get('personal_context', {}).get('experience_level'),
             'command_style': self.config.get('user_preferences', {}).get('command_style'),
             'history_enabled': self.config.get('command_history', {}).get('enabled'),
-            'history_entries': len(self.config.get('command_history', {}).get('recent_commands', []))
+            'history_entries': len(self.config.get('command_history', {}).get('recent_commands', [])),
+            'custom_prompts_count': len(custom_prompts),
+            'custom_prompts': custom_prompts[:3] if len(custom_prompts) > 3 else custom_prompts  # Show max 3 for summary
         }
 
 # Global instance

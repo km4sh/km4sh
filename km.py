@@ -64,6 +64,12 @@ def parse_arguments():
         help='Show current personalization configuration'
     )
     
+    parser.add_argument(
+        '--setup-custom-prompts',
+        action='store_true', 
+        help='Setup custom prompt additions'
+    )
+    
     return parser.parse_args()
 
 def show_help():
@@ -73,6 +79,10 @@ def show_help():
     print(_("example_prefix"))
     for example in _("examples"):
         print(f"  {example}")
+    print("\nPersonalization Options:")
+    print("  --setup-personalization     Run personalization setup wizard")
+    print("  --setup-custom-prompts       Setup custom prompt additions")
+    print("  --show-config               Show current configuration")
 
 def safe_input(prompt, default=""):
     """Safe input with fallback for non-interactive environments"""
@@ -115,6 +125,11 @@ def main():
         print("📋 Configuration Summary:")
         for key, value in config_summary.items():
             print(f"  {key}: {value}")
+        sys.exit(0)
+    
+    # Setup custom prompts
+    if args.setup_custom_prompts:
+        personalization_manager.setup_custom_prompts()
         sys.exit(0)
     
     # Check if instruction provided

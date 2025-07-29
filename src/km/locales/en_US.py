@@ -166,4 +166,22 @@ MESSAGES = {
     "personalization_setup_complete": "✅ Personalization setup complete!",
     "config_location": "Config file location",
     "personalized_prompt_applied": "🎯 Personalized prompt applied",
+    
+    # Custom prompts messages
+    "custom_prompt_question": "Custom Prompt Setup",
+    "custom_prompt_description": "You can add custom prompt additions to improve command generation (append mode, won't replace base prompts)",
+    "custom_prompt_examples": "Examples: 'Prefer long parameter names', 'Avoid rm commands', 'Prefer git commands', etc.",
+    "custom_prompt_wizard_start": "🎯 Custom Prompt Setup Wizard",
+    "custom_prompt_options": "Please select an operation",
+    "add_custom_prompt_instruction": "Enter the custom prompt to add",
+    "custom_prompt_added": "Custom prompt added",
+    "empty_prompt_ignored": "Empty prompt ignored",
+    "no_custom_prompts": "No custom prompts currently set",
+    "select_prompt_to_remove": "Select the prompt to remove",
+    "custom_prompt_removed": "Custom prompt removed", 
+    "confirm_clear_prompts": "Confirm clearing all custom prompts?",
+    "all_prompts_cleared": "All custom prompts cleared",
+    "operation_cancelled": "Operation cancelled",
+    "current_custom_prompts": "Current custom prompts",
+    "invalid_choice": "Invalid choice",
 }

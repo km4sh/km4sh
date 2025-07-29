@@ -166,4 +166,22 @@ MESSAGES = {
     "personalization_setup_complete": "✅ 个性化设置完成！",
     "config_location": "配置文件位置",
     "personalized_prompt_applied": "🎯 已应用个性化提示",
+    
+    # Custom prompts messages
+    "custom_prompt_question": "自定义提示符设置",
+    "custom_prompt_description": "您可以添加自定义的提示符来改进命令生成效果（追加模式，不会替换基础提示符）",
+    "custom_prompt_examples": "例如：'优先使用长参数名'、'避免使用rm命令'、'倾向于使用git命令'等",
+    "custom_prompt_wizard_start": "🎯 自定义提示符设置向导", 
+    "custom_prompt_options": "请选择操作",
+    "add_custom_prompt_instruction": "请输入要添加的自定义提示符",
+    "custom_prompt_added": "自定义提示符已添加",
+    "empty_prompt_ignored": "空提示符已忽略",
+    "no_custom_prompts": "当前没有自定义提示符",
+    "select_prompt_to_remove": "请选择要删除的提示符",
+    "custom_prompt_removed": "自定义提示符已删除",
+    "confirm_clear_prompts": "确认清除所有自定义提示符吗？",
+    "all_prompts_cleared": "所有自定义提示符已清除",
+    "operation_cancelled": "操作已取消",
+    "current_custom_prompts": "当前自定义提示符",
+    "invalid_choice": "无效选择",
 }
