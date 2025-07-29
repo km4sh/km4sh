@@ -21,15 +21,22 @@ DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 
 def get_system_prompt(locale: str = "zh_CN") -> str:
-    """Get system prompt based on locale and platform"""
+    """Get system prompt based on locale, platform, and personalization"""
     platform = get_platform()
+    
+    # Import personalization manager here to avoid circular imports
+    try:
+        from .personalization import get_personalization_manager
+        personalization_manager = get_personalization_manager()
+    except ImportError:
+        personalization_manager = None
     
     # Get platform-specific information
     system_info = f"Operating System: {platform.system.title()}"
     shell_info = f"Shell: {platform.shell_type}"
     
     if locale == "zh_CN":
-        return f"""你是一个跨平台shell命令专家。用户会给你中文指令，你需要输出对应的shell命令。
+        base_prompt = f"""你是一个跨平台shell命令专家。用户会给你中文指令，你需要输出对应的shell命令。
 
 系统信息：
 - {system_info}
@@ -52,7 +59,7 @@ Windows CMD输出：dir *.jpg *.jpeg *.png *.gif *.bmp
 Windows PS输出：Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp
 Linux/macOS输出：find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" \\)"""
     else:
-        return f"""You are a cross-platform shell command expert. Users will give you instructions in natural language, and you need to output the corresponding shell command.
+        base_prompt = f"""You are a cross-platform shell command expert. Users will give you instructions in natural language, and you need to output the corresponding shell command.
 
 System Information:
 - {system_info}
@@ -74,6 +81,13 @@ Input: list all image files in current directory
 Windows CMD Output: dir *.jpg *.jpeg *.png *.gif *.bmp
 Windows PS Output: Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp
 Linux/macOS Output: find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" \\)"""
+    
+    # Apply personalization if available
+    if personalization_manager:
+        base_prompt = personalization_manager.get_personalized_system_prompt(base_prompt, locale)
+        print(_("personalized_prompt_applied"))
+    
+    return base_prompt
 
 def init_client() -> Optional[OpenAI]:
     """Initialize OpenAI client with proxy-aware configuration"""
@@ -127,12 +141,19 @@ def init_client() -> Optional[OpenAI]:
             print(_("error") + ": " + _("client_init_failed") + f": {e}")
         return None
 
-def query_deepseek(client: OpenAI, user_instruction: str, locale: str = "zh_CN") -> Optional[str]:
+def query_deepseek(client: OpenAI, user_instruction: str, locale: str = "zh_CN", personalization_manager=None) -> Optional[str]:
     """Query DeepSeek API for command"""
     print(_("searching"))
     
     try:
-        system_prompt = get_system_prompt(locale)
+        # Get base system prompt first
+        base_system_prompt = get_system_prompt(locale)
+        
+        # Use personalized system prompt if available
+        if personalization_manager:
+            system_prompt = personalization_manager.get_personalized_system_prompt(base_system_prompt, locale)
+        else:
+            system_prompt = base_system_prompt
         
         payload = {
             "model": "deepseek-chat",
@@ -141,7 +162,7 @@ def query_deepseek(client: OpenAI, user_instruction: str, locale: str = "zh_CN")
                 {"role": "user", "content": user_instruction}
             ],
             "temperature": 0.1,
-            "max_tokens": 200
+            "max_tokens": 500  # Increased for personalized responses
         }
         
         response = client.chat.completions.create(**payload)

@@ -26,6 +26,8 @@ from .privileges import get_privilege_manager, init_privilege_manager
 
 from .proxy import get_proxy_manager, init_proxy_manager
 
+from .personalization import get_personalization_manager, init_personalization_manager
+
 __all__ = [
     'init_client',
     'query_deepseek', 
@@ -40,5 +42,7 @@ __all__ = [
     'get_privilege_manager',
     'init_privilege_manager',
     'get_proxy_manager',
-    'init_proxy_manager'
+    'init_proxy_manager',
+    'get_personalization_manager',
+    'init_personalization_manager'
 ]

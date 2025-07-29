@@ -15,7 +15,9 @@ from km import (
     init_client, query_deepseek, analyze_command, 
     check_command_safety, execute_command,
     init_i18n, _, get_platform, init_platform,
-    get_privilege_manager, init_privilege_manager
+    get_privilege_manager, init_privilege_manager,
+    get_proxy_manager, init_proxy_manager,
+    get_personalization_manager, init_personalization_manager
 )
 
 def parse_arguments():
@@ -48,6 +50,18 @@ def parse_arguments():
         '--version', '-v',
         action='version',
         version='km 1.2.0 - Cross-platform Natural Language Command Tool'
+    )
+    
+    parser.add_argument(
+        '--setup-personalization',
+        action='store_true',
+        help='Run personalization setup wizard'
+    )
+    
+    parser.add_argument(
+        '--show-config',
+        action='store_true',
+        help='Show current personalization configuration'
     )
     
     return parser.parse_args()
@@ -85,6 +99,24 @@ def main():
     # Initialize privilege manager
     privilege_manager = init_privilege_manager()
     
+    # Initialize personalization manager
+    personalization_manager = init_personalization_manager()
+    
+    # Handle personalization setup
+    if args.setup_personalization:
+        personalization_manager.setup_personalization_wizard()
+        sys.exit(0)
+    
+    # Show configuration
+    if args.show_config:
+        config_summary = personalization_manager.get_config_summary()
+        print(f"{_('app_name')}")
+        print("=" * 50)
+        print("📋 Configuration Summary:")
+        for key, value in config_summary.items():
+            print(f"  {key}: {value}")
+        sys.exit(0)
+    
     # Check if instruction provided
     if not args.instruction:
         show_help()
@@ -110,7 +142,7 @@ def main():
     client = init_client()
     if not client:
         sys.exit(1)    # Query API for command
-    command = query_deepseek(client, user_instruction, i18n.locale)
+    command = query_deepseek(client, user_instruction, i18n.locale, personalization_manager)
     if not command:
         print(_("error") + ": " + _("no_valid_command"))
         sys.exit(1)

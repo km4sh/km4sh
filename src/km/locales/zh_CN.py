@@ -153,4 +153,17 @@ MESSAGES = {
     "proxy_settings_maintained": "保持当前代理设置",
     "proxy_auto_detection": "🔍 自动检测最佳网络配置",
     "network_recommendation": "网络建议",
+    
+    # Personalization messages
+    "config_load_error": "❌ 配置文件加载失败，使用默认设置",
+    "config_save_error": "❌ 配置文件保存失败",
+    "personalization_wizard_start": "🎯 km 个性化设置向导",
+    "work_environment_question": "请选择您的工作环境",
+    "experience_level_question": "请选择您的经验水平",
+    "command_style_question": "请选择您偏好的命令风格",
+    "enter_choice": "请输入选择",
+    "setup_cancelled": "设置已取消",
+    "personalization_setup_complete": "✅ 个性化设置完成！",
+    "config_location": "配置文件位置",
+    "personalized_prompt_applied": "🎯 已应用个性化提示",
 }

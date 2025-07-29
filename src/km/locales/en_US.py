@@ -153,4 +153,17 @@ MESSAGES = {
     "proxy_settings_maintained": "Current proxy settings maintained",
     "proxy_auto_detection": "🔍 Auto-detecting optimal network configuration",
     "network_recommendation": "Network recommendation",
+    
+    # Personalization messages
+    "config_load_error": "❌ Failed to load config file, using defaults",
+    "config_save_error": "❌ Failed to save config file",
+    "personalization_wizard_start": "🎯 km Personalization Setup Wizard",
+    "work_environment_question": "Please select your work environment",
+    "experience_level_question": "Please select your experience level",
+    "command_style_question": "Please select your preferred command style",
+    "enter_choice": "Enter your choice",
+    "setup_cancelled": "Setup cancelled",
+    "personalization_setup_complete": "✅ Personalization setup complete!",
+    "config_location": "Config file location",
+    "personalized_prompt_applied": "🎯 Personalized prompt applied",
 }
