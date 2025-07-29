@@ -22,6 +22,8 @@ from .i18n import init_i18n, get_i18n, _
 
 from .platform import get_platform, init_platform
 
+from .privileges import get_privilege_manager, init_privilege_manager
+
 __all__ = [
     'init_client',
     'query_deepseek', 
@@ -32,5 +34,7 @@ __all__ = [
     'get_i18n',
     '_',
     'get_platform',
-    'init_platform'
+    'init_platform',
+    'get_privilege_manager',
+    'init_privilege_manager'
 ]

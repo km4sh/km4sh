@@ -117,4 +117,17 @@ MESSAGES = {
     "adapting_command": "🔄 Adapting command to current platform...",
     "command_not_adaptable": "❌ Command cannot be adapted to current platform",
     "platform_compatibility_check": "🔍 Checking platform compatibility",
+    
+    # Privilege and sudo messages
+    "running_as_root": "🔑 Running as root",
+    "requires_sudo_privileges": "🔒 Requires administrator privileges",
+    "requires_sudo_write_access": "📝 Requires permission to write to system directories",
+    "no_sudo_required": "✅ No special privileges required",
+    "sudo_not_available": "❌ sudo is not available",
+    "sudo_required_notice": "⚠️  This command requires administrator privileges",
+    "reason": "Reason",
+    "original_command": "Original command",
+    "sudo_command": "Sudo command",
+    "confirm_sudo": "🤔 Execute with sudo? (type 'YES' to confirm): ",
+    "sudo_execution_cancelled": "❌ User cancelled sudo execution",
 }

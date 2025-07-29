@@ -14,7 +14,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src
 from km import (
     init_client, query_deepseek, analyze_command, 
     check_command_safety, execute_command,
-    init_i18n, _, get_platform, init_platform
+    init_i18n, _, get_platform, init_platform,
+    get_privilege_manager, init_privilege_manager
 )
 
 def parse_arguments():
@@ -81,6 +82,9 @@ def main():
     # Initialize platform detection
     platform = init_platform()
     
+    # Initialize privilege manager
+    privilege_manager = init_privilege_manager()
+    
     # Check if instruction provided
     if not args.instruction:
         show_help()
@@ -127,6 +131,18 @@ def main():
     # Safety check
     is_safe, safety_msg = check_command_safety(command)
     print(f"{_('safety_check')}: {safety_msg}")
+    
+    # Check if sudo is required
+    needs_sudo, sudo_command = privilege_manager.prompt_sudo_execution(command)
+    if needs_sudo:
+        if args.yes:
+            response = "YES"
+        else:
+            response = safe_input(_("confirm_sudo"))
+        if response != "YES":
+            print(_("sudo_execution_cancelled"))
+            sys.exit(0)
+        command = sudo_command  # Use sudo version
     
     if not is_safe:
         print(_("dangerous_command"))

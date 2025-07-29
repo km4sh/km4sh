@@ -117,4 +117,17 @@ MESSAGES = {
     "adapting_command": "🔄 正在适配命令到当前平台...",
     "command_not_adaptable": "❌ 命令无法适配到当前平台",
     "platform_compatibility_check": "🔍 检查平台兼容性",
+    
+    # Privilege and sudo messages
+    "running_as_root": "🔑 以root权限运行",
+    "requires_sudo_privileges": "🔒 需要管理员权限",
+    "requires_sudo_write_access": "📝 需要写入系统目录的权限",
+    "no_sudo_required": "✅ 无需特殊权限",
+    "sudo_not_available": "❌ sudo不可用",
+    "sudo_required_notice": "⚠️  此命令需要管理员权限执行",
+    "reason": "原因",
+    "original_command": "原始命令",
+    "sudo_command": "sudo命令",
+    "confirm_sudo": "🤔 是否使用sudo执行? (输入 'YES' 确认): ",
+    "sudo_execution_cancelled": "❌ 用户取消sudo执行",
 }
