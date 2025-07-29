@@ -73,57 +73,24 @@ jobs:
       run: |
         python tests/functional_test.py
     
+    - name: Run cross-platform compatibility tests
+      run: |
+        python tests/test_cross_platform.py
+    
     - name: Run unit tests with pytest (if available)
       run: |
         pytest tests/ -v --tb=short --timeout=30 || echo "pytest not available, skipping unit tests"
       continue-on-error: true
     
-    - name: Test CLI cross-platform functionality
+    - name: Test CLI basic functionality
       shell: bash
       run: |
-        # Test help display (should always work)
-        python km.py --help > /dev/null 2>&1
-        if [ $? -eq 0 ]; then
-          echo "[PASS] Help command works"
-        else
-          echo "[FAIL] Help command failed"
-          exit 1
-        fi
-        
-        # Test version display
-        version_output=$(python km.py --version 2>&1)
-        if [[ "$version_output" =~ "km" ]]; then
-          echo "[PASS] Version command works: $version_output"
-        else
-          echo "[FAIL] Version command failed: $version_output"
-          exit 1
-        fi
-        
-        # Test language selection (should not fail on cross-platform)
-        python km.py --lang zh_CN --show-config > /dev/null 2>&1
-        if [ $? -eq 0 ]; then
-          echo "[PASS] Chinese language selection works"
-        else
-          echo "[FAIL] Chinese language selection failed"
-          exit 1
-        fi
-        
-        python km.py --lang en_US --show-config > /dev/null 2>&1
-        if [ $? -eq 0 ]; then
-          echo "[PASS] English language selection works"
-        else
-          echo "[FAIL] English language selection failed"
-          exit 1
-        fi
-        
-        # Test setup commands (with cancellation) - these should not fail
-        echo "" | python km.py --setup-personalization > /dev/null 2>&1
-        if [ $? -eq 0 ]; then
-          echo "[PASS] Personalization setup works"
-        else
-          echo "[FAIL] Personalization setup failed"
-          exit 1
-        fi
+        # Basic CLI tests (detailed testing is done in cross-platform test)
+        echo "[INFO] Testing basic CLI commands..."
+        python km.py --help > /dev/null
+        python km.py --version
+        python km.py --show-config > /dev/null
+        echo "[PASS] Basic CLI commands work"
     
     - name: Test platform-specific functionality
       shell: bash
