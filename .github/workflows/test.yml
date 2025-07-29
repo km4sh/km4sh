@@ -175,6 +175,9 @@ jobs:
   test-with-api:
     name: API Integration Tests
     runs-on: ubuntu-latest
+    # Set secrets as job-level environment variables for conditional use
+    env:
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
     
     steps:
     - name: Checkout code
@@ -191,17 +194,15 @@ jobs:
         pip install -r requirements.txt
     
     - name: Test with API key
-      # Only run this step if the secret exists
-      if: ${{ secrets.DEEPSEEK_API_KEY != '' }}
-      env:
-        DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      # Use environment variable in shell condition (not secrets context)
+      if: env.DEEPSEEK_API_KEY != ''
       run: |
         echo "🔑 API key found, running API tests"
         timeout 30 python km.py --yes "echo test" || echo "✅ API test completed"
     
     - name: Skip API tests if no key
-      # Run this step if no secret exists
-      if: ${{ secrets.DEEPSEEK_API_KEY == '' }}
+      # Run this step if no environment variable is set
+      if: env.DEEPSEEK_API_KEY == ''
       run: |
         echo "⚠️ DEEPSEEK_API_KEY repository secret not set"
         echo "ℹ️ To enable API testing:"
@@ -210,10 +211,8 @@ jobs:
         echo "  3. Add DEEPSEEK_API_KEY with your API key"
     
     - name: Test personalized command generation
-      # Only run this step if the secret exists
-      if: ${{ secrets.DEEPSEEK_API_KEY != '' }}
-      env:
-        DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      # Use environment variable in shell condition (not secrets context)
+      if: env.DEEPSEEK_API_KEY != ''
       run: |
         echo "🔑 API key found, running personalized API tests"
         echo -e "1\n3\n2\nprefer safe commands\n\n" | python km.py --setup-personalization || echo "Setup completed"
