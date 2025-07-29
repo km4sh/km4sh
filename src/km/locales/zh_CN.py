@@ -92,4 +92,29 @@ MESSAGES = {
     "analysis_kill_process": "❌ 终止进程",
     "analysis_download": "⬇️  下载文件",
     "analysis_execute": "🔧 执行命令",
+    
+    # Platform-specific messages
+    "platform_detected": "🖥️  检测到平台",
+    "shell_detected": "🐚 检测到Shell",
+    "platform_windows": "Windows",
+    "platform_linux": "Linux", 
+    "platform_macos": "macOS",
+    "shell_cmd": "命令提示符 (CMD)",
+    "shell_powershell": "PowerShell",
+    "shell_bash": "Bash",
+    "shell_zsh": "Zsh",
+    "shell_fish": "Fish",
+    "command_adapted": "✅ 命令已适配到当前平台",
+    "cross_platform_support": "🌐 跨平台支持已启用",
+    
+    # Windows-specific warnings
+    "warning_format_drive": "⚠️  格式化磁盘驱动器",
+    "warning_registry_delete": "⚠️  删除注册表项",
+    "warning_system_file": "⚠️  操作系统文件",
+    "warning_user_delete": "⚠️  删除用户账户",
+    
+    # Command adaptation messages
+    "adapting_command": "🔄 正在适配命令到当前平台...",
+    "command_not_adaptable": "❌ 命令无法适配到当前平台",
+    "platform_compatibility_check": "🔍 检查平台兼容性",
 }

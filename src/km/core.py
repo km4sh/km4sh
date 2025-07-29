@@ -14,39 +14,66 @@ except ImportError:
     OpenAI = None
 
 from .i18n import _
+from .platform import get_platform
 
 # Configuration
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 
 def get_system_prompt(locale: str = "zh_CN") -> str:
-    """Get system prompt based on locale"""
+    """Get system prompt based on locale and platform"""
+    platform = get_platform()
+    
+    # Get platform-specific information
+    system_info = f"Operating System: {platform.system.title()}"
+    shell_info = f"Shell: {platform.shell_type}"
+    
     if locale == "zh_CN":
-        return """你是一个Linux shell命令专家。用户会给你中文指令，你需要输出对应的bash命令。
+        return f"""你是一个跨平台shell命令专家。用户会给你中文指令，你需要输出对应的shell命令。
+
+系统信息：
+- {system_info}
+- {shell_info}
 
 要求：
-1. 只输出一行完整的bash命令
-2. 如果需要多个命令，用 && 连接
+1. 只输出一行完整的shell命令
+2. 如果需要多个命令，用适当的连接符连接（Windows用 & 或 &&，Unix用 &&）
 3. 不要添加任何解释、注释或额外文本
-4. 如果指令模糊，选择最安全的命令
-5. 只输出命令，不要其他内容
+4. 根据当前操作系统生成对应的命令：
+   - Windows CMD: 使用 dir, del, copy, move 等命令
+   - Windows PowerShell: 使用 Get-ChildItem, Remove-Item, Copy-Item 等命令
+   - Linux/macOS: 使用 ls, rm, cp, mv 等命令
+5. 如果指令模糊，选择最安全的命令
+6. 只输出命令，不要其他内容
 
 例子：
 输入：列出当前目录所有图片文件
-输出：find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" -o -iname "*.svg" \\)"""
+Windows CMD输出：dir *.jpg *.jpeg *.png *.gif *.bmp
+Windows PS输出：Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp
+Linux/macOS输出：find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" \\)"""
     else:
-        return """You are a Linux shell command expert. Users will give you instructions in natural language, and you need to output the corresponding bash command.
+        return f"""You are a cross-platform shell command expert. Users will give you instructions in natural language, and you need to output the corresponding shell command.
+
+System Information:
+- {system_info}
+- {shell_info}
 
 Requirements:
-1. Output only one complete bash command line
-2. If multiple commands are needed, connect them with &&
+1. Output only one complete shell command line
+2. If multiple commands are needed, connect them with appropriate connectors (Windows: & or &&, Unix: &&)
 3. Do not add any explanations, comments, or extra text
-4. If the instruction is ambiguous, choose the safest command
-5. Output only the command, nothing else
+4. Generate commands based on the current operating system:
+   - Windows CMD: Use dir, del, copy, move commands
+   - Windows PowerShell: Use Get-ChildItem, Remove-Item, Copy-Item commands
+   - Linux/macOS: Use ls, rm, cp, mv commands
+5. If the instruction is ambiguous, choose the safest command
+6. Output only the command, nothing else
 
 Example:
 Input: list all image files in current directory
-Output: find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" -o -iname "*.svg" \\)"""
+Windows CMD Output: dir *.jpg *.jpeg *.png *.gif *.bmp
+Windows PS Output: Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp
+Linux/macOS Output: find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" \\)"""
 
 def init_client() -> Optional[OpenAI]:
     """Initialize OpenAI client"""
@@ -149,39 +176,42 @@ def analyze_command(command: str) -> str:
     return _("analysis_execute")
 
 def check_command_safety(command: str) -> Tuple[bool, str]:
-    """Check command safety"""
+    """Check command safety with platform-specific patterns"""
     if not command:
         return False, _("empty_command")
     
-    # Dangerous command patterns
-    dangerous_patterns = [
-        (r'rm.*-rf.*/', _("warning_rm_root")),
-        (r'rm.*-rf.*\*', _("warning_rm_all")),
-        (r'dd.*if=.*of=/dev/', _("warning_dd_device")),
-        (r'mkfs|fdisk', _("warning_format_disk")),
-        (r'>\s*/dev/null.*2>&1.*&', _("warning_background_process")),
-        (r'curl.*\|.*sh', _("warning_download_execute")),
-        (r'wget.*\|.*sh', _("warning_download_execute")),
-    ]
+    platform = get_platform()
+    dangerous_patterns = platform.get_dangerous_patterns()
     
-    for pattern, warning in dangerous_patterns:
+    # Check against dangerous patterns
+    for pattern in dangerous_patterns:
         if re.search(pattern, command, re.IGNORECASE):
-            return False, warning
+            # Get appropriate warning message based on pattern
+            if 'rm.*-rf.*/' in pattern or 'format.*[c-z]:' in pattern:
+                return False, _("warning_rm_root")
+            elif 'rm.*-rf.*\\*' in pattern or 'del.*/.*\\*' in pattern:
+                return False, _("warning_rm_all")
+            elif 'dd.*if=.*of=/dev/' in pattern:
+                return False, _("warning_dd_device")
+            elif 'mkfs|fdisk' in pattern:
+                return False, _("warning_format_disk")
+            elif 'curl.*\\|.*sh' in pattern or 'wget.*\\|.*sh' in pattern:
+                return False, _("warning_download_execute")
+            else:
+                return False, _("dangerous_command")
     
     return True, _("safe_command")
 
 def execute_command(command: str) -> bool:
-    """Execute command"""
+    """Execute command using platform-appropriate method"""
     try:
+        platform = get_platform()
+        
         print(f"{_('executing_command')}: {command}")
         print("-" * 50)
         
-        result = subprocess.run(
-            command, 
-            shell=True, 
-            capture_output=False,
-            text=True
-        )
+        # Use platform-aware execution
+        result = platform.execute_command(command, capture_output=False)
         
         print("-" * 50)
         if result.returncode == 0:

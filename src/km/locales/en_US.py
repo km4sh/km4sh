@@ -92,4 +92,29 @@ MESSAGES = {
     "analysis_kill_process": "❌ Kill process",
     "analysis_download": "⬇️  Download file",
     "analysis_execute": "🔧 Execute command",
+    
+    # Platform-specific messages
+    "platform_detected": "🖥️  Platform detected",
+    "shell_detected": "🐚 Shell detected", 
+    "platform_windows": "Windows",
+    "platform_linux": "Linux",
+    "platform_macos": "macOS", 
+    "shell_cmd": "Command Prompt (CMD)",
+    "shell_powershell": "PowerShell",
+    "shell_bash": "Bash",
+    "shell_zsh": "Zsh", 
+    "shell_fish": "Fish",
+    "command_adapted": "✅ Command adapted to current platform",
+    "cross_platform_support": "🌐 Cross-platform support enabled",
+    
+    # Windows-specific warnings
+    "warning_format_drive": "⚠️  Format disk drive",
+    "warning_registry_delete": "⚠️  Delete registry entry",
+    "warning_system_file": "⚠️  System file operation",
+    "warning_user_delete": "⚠️  Delete user account",
+    
+    # Command adaptation messages
+    "adapting_command": "🔄 Adapting command to current platform...",
+    "command_not_adaptable": "❌ Command cannot be adapted to current platform",
+    "platform_compatibility_check": "🔍 Checking platform compatibility",
 }

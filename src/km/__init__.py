@@ -3,10 +3,11 @@
 km - Natural Language Command Line Tool
 
 A tool that converts natural language instructions to shell commands and executes them.
-Supports both Chinese and English interfaces.
+Supports both Chinese and English interfaces with cross-platform compatibility.
+Works on Windows (CMD/PowerShell), Linux, and macOS.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __author__ = "km development team"
 
 from .core import (
@@ -19,6 +20,8 @@ from .core import (
 
 from .i18n import init_i18n, get_i18n, _
 
+from .platform import get_platform, init_platform
+
 __all__ = [
     'init_client',
     'query_deepseek', 
@@ -27,5 +30,7 @@ __all__ = [
     'execute_command',
     'init_i18n',
     'get_i18n',
-    '_'
+    '_',
+    'get_platform',
+    'init_platform'
 ]

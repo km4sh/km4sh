@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src
 from km import (
     init_client, query_deepseek, analyze_command, 
     check_command_safety, execute_command,
-    init_i18n, _
+    init_i18n, _, get_platform, init_platform
 )
 
 def parse_arguments():
@@ -46,7 +46,7 @@ def parse_arguments():
     parser.add_argument(
         '--version', '-v',
         action='version',
-        version='km 1.1.0'
+        version='km 1.2.0 - Cross-platform Natural Language Command Tool'
     )
     
     return parser.parse_args()
@@ -78,6 +78,9 @@ def main():
     else:
         i18n = init_i18n(args.lang)
     
+    # Initialize platform detection
+    platform = init_platform()
+    
     # Check if instruction provided
     if not args.instruction:
         show_help()
@@ -88,6 +91,14 @@ def main():
     
     print(_("app_name"))
     print("=" * 50)
+    
+    # Show platform information
+    system_info = platform.get_system_info()
+    print(f"{_('platform_detected')}: {system_info['system'].title()}")
+    print(f"{_('shell_detected')}: {system_info['shell'].title()}")
+    print(f"{_('cross_platform_support')}")
+    print()
+    
     print(f"{_('user_instruction')}: {user_instruction}")
     print()
     
@@ -101,6 +112,13 @@ def main():
         sys.exit(1)
     
     print(f"{_('generated_command')}: {command}")
+    
+    # Platform-specific command adaptation information
+    if platform.is_windows:
+        adapted_command = platform.adapt_command(command)
+        if adapted_command != command:
+            print(f"{_('command_adapted')}: {adapted_command}")
+            command = adapted_command
     
     # Analyze command meaning
     meaning = analyze_command(command)

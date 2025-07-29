@@ -1,18 +1,39 @@
-# km - Natural Language Command Line Tool
+# km - Cross-Platform Natural Language Command Tool
 
-A powerful command-line tool that converts natural language instructions into shell commands and executes them safely. Supports both Chinese and English interfaces with intelligent AI processing.
+A powerful cross-platform command-line tool that converts natural language instructions into shell commands and executes them safely. Supports Windows (CMD/PowerShell), Linux, and macOS with both Chinese and English interfaces and intelligent AI processing.
 
 ## ✨ Features
 
 - 🗣️ **Natural Language Input**: Support for both Chinese and English instructions
 - 🤖 **AI-Powered**: Based on DeepSeek API for intelligent command generation  
-- 🔍 **Command Analysis**: Automatic analysis and explanation of generated commands
-- 🔒 **Safety First**: Built-in safety checks for dangerous operations
+- 🌐 **Cross-Platform**: Works seamlessly on Windows (CMD/PowerShell), Linux, and macOS
+- � **Smart Adaptation**: Automatically adapts commands to your operating system
+- �🔍 **Command Analysis**: Automatic analysis and explanation of generated commands
+- 🔒 **Safety First**: Built-in safety checks for dangerous operations with platform-specific patterns
 - 🌍 **Multilingual**: Full internationalization support (Chinese/English)
 - 🎨 **User-Friendly**: Clean interface with emoji icons and clear formatting
 - ⚡ **Fast & Reliable**: Quick response and execution feedback
 
+## 🖥️ Platform Support
+
+| Platform | Shell Support | Status |
+|----------|---------------|---------|
+| **Windows** | CMD, PowerShell | ✅ Full Support |
+| **Linux** | Bash, Zsh, Fish | ✅ Full Support |
+| **macOS** | Bash, Zsh, Fish | ✅ Full Support |
+
+### Command Adaptation Examples
+
+| Natural Language | Windows CMD | Windows PowerShell | Linux/macOS |
+|------------------|-------------|-------------------|-------------|
+| "list all files" | `dir` | `Get-ChildItem` | `ls -la` |
+| "remove file" | `del file.txt` | `Remove-Item file.txt` | `rm file.txt` |
+| "copy folder" | `xcopy /e src dest` | `Copy-Item -Recurse src dest` | `cp -r src dest` |
+| "find text" | `findstr "text" file` | `Select-String "text" file` | `grep "text" file` |
+
 ## 🚀 Installation
+
+### Universal Installation (All Platforms)
 
 1. **Clone the repository**:
    ```bash
@@ -25,30 +46,71 @@ A powerful command-line tool that converts natural language instructions into sh
    pip install -r requirements.txt
    ```
 
-3. **Run installation script**:
-   ```bash
-   chmod +x scripts/install.sh
-   ./scripts/install.sh
-   ```
+### Platform-Specific Installation
 
-4. **Set up API key**:
-   ```bash
-   export DEEPSEEK_API_KEY='your-api-key'
-   ```
-   Add this to your `~/.zshrc` or `~/.bashrc` for persistence.
+#### 🐧 Linux / 🍎 macOS
+```bash
+chmod +x scripts/install.sh
+./scripts/install.sh
+```
+
+#### 🪟 Windows
+
+**Using Command Prompt:**
+```cmd
+scripts\install_windows.bat
+```
+
+**Using PowerShell:**
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+.\scripts\install_windows.ps1
+```
+
+### 🔑 API Key Setup
+
+Set your DeepSeek API key as an environment variable:
+
+**Linux/macOS:**
+```bash
+export DEEPSEEK_API_KEY='your-api-key'
+# Add to ~/.zshrc or ~/.bashrc for persistence
+```
+
+**Windows CMD:**
+```cmd
+set DEEPSEEK_API_KEY=your-api-key
+# For persistence: setx DEEPSEEK_API_KEY "your-api-key"
+```
+
+**Windows PowerShell:**
+```powershell
+$env:DEEPSEEK_API_KEY='your-api-key'
+# For persistence: [Environment]::SetEnvironmentVariable("DEEPSEEK_API_KEY", "your-api-key", "User")
+```
 
 ## 📖 Usage
 
 ### Basic Usage
 
+**All Platforms:**
 ```bash
 # English interface (auto-detected)
 km "list all image files in current directory"
 km "find files modified in last 7 days"
 
-# Chinese interface (auto-detected)
+# Chinese interface (auto-detected)  
 km "列出当前文件夹所有图片文件"
 km "查找7天内修改的文件"
+```
+
+**Windows-Specific:**
+```cmd
+REM Using batch file
+km.bat "copy all text files to backup folder"
+
+REM Using PowerShell
+.\km.ps1 "显示系统进程"
 ```
 
 ### Advanced Options
@@ -61,9 +123,17 @@ km --lang zh_CN "你的指令"
 # Auto-confirm execution (use with caution)
 km --yes "safe command here"
 
-# Show version
+# Show version and platform info
 km --version
 ```
+
+### Platform Detection
+
+The tool automatically detects your platform and adapts commands accordingly:
+
+- **Windows CMD**: Uses `dir`, `del`, `copy`, `move` commands
+- **Windows PowerShell**: Uses `Get-ChildItem`, `Remove-Item`, `Copy-Item` cmdlets  
+- **Linux/macOS**: Uses standard Unix commands like `ls`, `rm`, `cp`, `mv`
 
 ### Environment Variables
 
@@ -79,14 +149,18 @@ km4sh/
 │   ├── __init__.py        # Package initialization
 │   ├── core.py            # Core functionality
 │   ├── i18n.py            # Internationalization
+│   ├── platform.py        # Cross-platform support
 │   └── locales/           # Language files
 │       ├── zh_CN.py       # Chinese messages
 │       └── en_US.py       # English messages
 ├── tests/                 # Test files
 │   ├── test_core.py       # Core functionality tests
-│   └── test_i18n.py       # Internationalization tests
+│   ├── test_i18n.py       # Internationalization tests
+│   └── test_platform.py   # Cross-platform tests
 ├── scripts/               # Installation & utility scripts
-│   ├── install.sh         # Installation script
+│   ├── install.sh         # Unix installation script
+│   ├── install_windows.bat # Windows batch installer
+│   ├── install_windows.ps1 # Windows PowerShell installer
 │   ├── fix_proxy.sh       # Proxy configuration helper
 │   └── km_wrapper.sh      # Proxy-aware wrapper script
 ├── km.py                  # Main entry point
@@ -95,7 +169,7 @@ km4sh/
 
 ## 🧪 Testing
 
-Run the test suite:
+Run the test suite on any platform:
 
 ```bash
 # Test core functionality
@@ -103,6 +177,18 @@ python tests/test_core.py
 
 # Test internationalization
 python tests/test_i18n.py
+
+# Test cross-platform functionality
+python tests/test_platform.py
+```
+
+**Windows-specific testing:**
+```cmd
+REM Using Command Prompt
+python tests\test_platform.py
+
+REM Using PowerShell  
+python tests/test_platform.py
 ```
 
 ## 🌍 Internationalization
@@ -140,15 +226,23 @@ echo $DEEPSEEK_API_KEY  # Should display your key
 
 ## 📊 Safety Features
 
-The tool includes comprehensive safety checks:
+The tool includes comprehensive safety checks with platform-specific patterns:
 
+### Unix/Linux/macOS:
 - ❌ Root directory deletion (`rm -rf /`)
 - ❌ Mass file deletion (`rm -rf *`)  
 - ❌ Device file operations (`dd if=... of=/dev/...`)
 - ❌ Disk formatting (`mkfs`, `fdisk`)
 - ❌ Script download and execution (`curl ... | sh`)
 
-Dangerous commands require explicit user confirmation.
+### Windows:
+- ❌ Drive formatting (`format c:`)
+- ❌ System file deletion (`del /s *`)
+- ❌ Registry manipulation (`reg delete HKEY...`)
+- ❌ User account deletion (`net user ... delete`)
+- ❌ Dangerous PowerShell operations
+
+Dangerous commands require explicit user confirmation across all platforms.
 
 ## 🤝 Contributing
 
