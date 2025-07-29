@@ -33,7 +33,32 @@ A powerful cross-platform command-line tool that converts natural language instr
 
 ## 🚀 Installation
 
-### Universal Installation (All Platforms)
+### ⚡ One-Click Installation (Recommended)
+
+**Linux/macOS:**
+```bash
+# Clone and install in one step
+git clone <repository-url> km4sh && cd km4sh && chmod +x install_oneclick.sh && ./install_oneclick.sh
+```
+
+**Or manually:**
+```bash
+git clone <repository-url>
+cd km4sh
+chmod +x install_oneclick.sh
+./install_oneclick.sh
+```
+
+This will automatically:
+- ✅ Check Python and pip installation
+- ✅ Install dependencies
+- ✅ Create km command in your PATH
+- ✅ Setup instructions for API key
+- ✅ Test the installation
+
+### 📦 Manual Installation
+
+#### Universal Installation (All Platforms)
 
 1. **Clone the repository**:
    ```bash
