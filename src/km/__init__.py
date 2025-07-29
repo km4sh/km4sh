@@ -24,6 +24,8 @@ from .platform import get_platform, init_platform
 
 from .privileges import get_privilege_manager, init_privilege_manager
 
+from .proxy import get_proxy_manager, init_proxy_manager
+
 __all__ = [
     'init_client',
     'query_deepseek', 
@@ -36,5 +38,7 @@ __all__ = [
     'get_platform',
     'init_platform',
     'get_privilege_manager',
-    'init_privilege_manager'
+    'init_privilege_manager',
+    'get_proxy_manager',
+    'init_proxy_manager'
 ]

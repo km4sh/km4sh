@@ -76,7 +76,7 @@ Windows PS Output: Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp
 Linux/macOS Output: find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" \\)"""
 
 def init_client() -> Optional[OpenAI]:
-    """Initialize OpenAI client"""
+    """Initialize OpenAI client with proxy-aware configuration"""
     if OpenAI is None:
         print(_("error") + ": " + _("missing_openai"))
         print(_("install_openai"))
@@ -86,6 +86,28 @@ def init_client() -> Optional[OpenAI]:
         print(_("error") + ": " + _("missing_api_key"))
         print(_("api_key_instruction"))
         return None
+    
+    # Import proxy manager here to avoid circular imports
+    try:
+        from .proxy import get_proxy_manager
+        proxy_manager = get_proxy_manager()
+        
+        # Only test connectivity on first run, not every time
+        if not hasattr(init_client, '_proxy_tested'):
+            print(_("proxy_auto_detection"))
+            use_proxy, recommendation, suggestions = proxy_manager.get_proxy_recommendation()
+            
+            if recommendation != 'both_working' and suggestions:
+                print(f"💡 {_('network_recommendation')}:")
+                for suggestion in suggestions:
+                    print(f"  • {suggestion}")
+                print()
+            
+            init_client._proxy_tested = True
+        
+    except ImportError:
+        # Fallback if proxy module not available
+        pass
     
     try:
         client = OpenAI(
