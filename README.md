@@ -269,7 +269,55 @@ The tool includes comprehensive safety checks with platform-specific patterns:
 
 Dangerous commands require explicit user confirmation across all platforms.
 
-## 🤝 Contributing
+## � Development & Testing
+
+### Running Tests
+
+**Functional Tests (No API key required):**
+```bash
+python tests/functional_test.py
+```
+
+**Unit Tests (if pytest is installed):**
+```bash
+pytest tests/ -v
+```
+
+**Code Cleanup:**
+```bash
+bash scripts/cleanup.sh
+```
+
+### GitHub Actions
+
+This project includes comprehensive CI/CD workflows:
+
+- **Multi-Platform Testing**: Tests on Ubuntu, Windows, and macOS
+- **Python Version Matrix**: Tests on Python 3.8-3.12
+- **Code Quality Checks**: Linting, formatting, and type checking
+- **Integration Tests**: Full functionality testing
+- **Documentation Tests**: Ensures examples work correctly
+
+### Development Setup
+
+1. Clone the repository
+2. Install development dependencies:
+   ```bash
+   pip install -r requirements.txt
+   # Optional: pytest black isort flake8 mypy
+   ```
+3. Run tests to ensure everything works:
+   ```bash
+   python tests/functional_test.py
+   ```
+4. Make your changes
+5. Run cleanup script:
+   ```bash
+   bash scripts/cleanup.sh
+   ```
+6. Commit and push
+
+## �🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch

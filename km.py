@@ -156,7 +156,9 @@ def main():
     # Initialize client
     client = init_client()
     if not client:
-        sys.exit(1)    # Query API for command
+        sys.exit(1)
+    
+    # Query API for command
     command = query_deepseek(client, user_instruction, i18n.locale, personalization_manager)
     if not command:
         print(_("error") + ": " + _("no_valid_command"))
