@@ -170,7 +170,7 @@ jobs:
   test-with-api:
     name: API Integration Tests
     runs-on: ubuntu-latest
-    if: ${{ secrets.DEEPSEEK_API_KEY != '' }}
+    if: ${{ secrets.DEEPSEEK_API_KEY }}
     
     steps:
     - name: Checkout code
