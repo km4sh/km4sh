@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""
+Chinese (Simplified) localization for km
+"""
+
+MESSAGES = {
+    # App info
+    "app_name": "km - 中文命令行工具",
+    "app_description": "将中文自然语言转换为 shell 命令并执行",
+    
+    # Usage
+    "usage": "用法: km \"你的中文指令\"",
+    "example_prefix": "示例:",
+    "examples": [
+        "km \"列出当前文件夹所有图片文件\"",
+        "km \"查找包含python的文件\""
+    ],
+    
+    # Status messages
+    "user_instruction": "📝 用户指令",
+    "searching": "🔍 正在发送请求……",
+    "command_received": "✅ 获取到命令",
+    "generated_command": "💻 生成命令",
+    "command_meaning": "📋 命令含义",
+    "safety_check": "🔒 安全检查",
+    "executing_command": "🚀 执行命令",
+    "command_success": "✅ 命令执行成功",
+    "command_failed": "❌ 命令执行失败",
+    "task_completed": "🎉 任务完成!",
+    "task_failed": "😞 任务执行失败",
+    "user_cancelled": "❌ 用户取消执行",
+    "user_interrupted": "⚠️  用户中断执行",
+    
+    # Errors
+    "error": "❌ 错误",
+    "missing_openai": "请先安装 openai 库",
+    "install_openai": "🔧 运行: pip install openai>=1.0.0",
+    "missing_api_key": "请设置 DEEPSEEK_API_KEY 环境变量",
+    "api_key_instruction": "🔧 在 ~/.zshrc 中添加: export DEEPSEEK_API_KEY='your-api-key'",
+    "client_init_failed": "初始化客户端失败",
+    "api_request_failed": "API请求失败",
+    "api_response_error": "API响应异常",
+    "no_valid_command": "未能获取到有效命令",
+    "execution_error": "执行出错",
+    
+    # Network/Proxy errors
+    "proxy_config_error": "网络代理配置问题",
+    "proxy_solution_1": "🔧 解决方案1: 安装代理支持: pip install httpx[socks] socksio",
+    "proxy_solution_2": "🔧 解决方案2: 临时关闭代理测试:",
+    "proxy_solution_2_cmd": "   unset http_proxy https_proxy all_proxy && km \"你的指令\"",
+    "proxy_solution_3": "🔧 解决方案3: 在~/.zshrc中临时注释代理配置",
+    
+    # Safety messages
+    "safe_command": "✅ 命令看起来安全",
+    "empty_command": "❌ 空命令",
+    "cannot_analyze": "❓ 无法分析空命令",
+    "dangerous_command": "⚠️  检测到潜在危险命令，建议手动检查后执行",
+    "confirm_dangerous": "🤔 仍要执行吗? (输入 'YES' 确认): ",
+    "confirm_execution": "❓ 是否执行此命令? (y/N): ",
+    
+    # Safety warnings
+    "warning_rm_root": "⚠️  递归删除根目录或重要目录",
+    "warning_rm_all": "⚠️  递归删除所有文件",
+    "warning_dd_device": "⚠️  直接写入设备文件",
+    "warning_format_disk": "⚠️  格式化磁盘操作",
+    "warning_background_process": "⚠️  后台运行可能的恶意进程",
+    "warning_download_execute": "⚠️  下载并执行未知脚本",
+    
+    # Command analysis
+    "analysis_find_files": "🔍 查找文件",
+    "analysis_find_dirs": "🔍 查找文件夹",
+    "analysis_list_detailed": "📋 详细列出文件",
+    "analysis_list_files": "📋 列出文件",
+    "analysis_delete_recursive": "🗑️  递归删除文件/文件夹",
+    "analysis_delete_files": "🗑️  删除文件",  
+    "analysis_move_rename": "📦 移动/重命名文件",
+    "analysis_copy_recursive": "📋 递归复制文件夹",
+    "analysis_copy_files": "📋 复制文件",
+    "analysis_search_text": "🔍 搜索文本内容",
+    "analysis_compress": "📦 压缩/解压文件",
+    "analysis_zip": "📦 ZIP压缩/解压",
+    "analysis_chmod": "🔐 修改文件权限",
+    "analysis_chown": "👤 修改文件所有者",
+    "analysis_mkdir": "📁 创建文件夹",
+    "analysis_view_file": "📖 查看文件内容",
+    "analysis_view_partial": "📖 查看文件头尾",
+    "analysis_sort": "🔄 排序",
+    "analysis_statistics": "📊 统计信息",
+    "analysis_disk_usage": "📊 查看磁盘使用情况",
+    "analysis_processes_all": "🖥️  查看所有进程",
+    "analysis_processes": "🖥️  查看进程",
+    "analysis_kill_process": "❌ 终止进程",
+    "analysis_download": "⬇️  下载文件",
+    "analysis_execute": "🔧 执行命令",
+}

@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""
+English localization for km
+"""
+
+MESSAGES = {
+    # App info
+    "app_name": "km - Natural Language Command Tool",
+    "app_description": "Convert natural language to shell commands and execute",
+    
+    # Usage
+    "usage": "Usage: km \"your instruction\"",
+    "example_prefix": "Examples:",
+    "examples": [
+        "km \"list all image files in current folder\"",
+        "km \"find files containing python\""
+    ],
+    
+    # Status messages
+    "user_instruction": "📝 User instruction",
+    "searching": "🔍 Sending request...",
+    "command_received": "✅ Command received",
+    "generated_command": "💻 Generated command",
+    "command_meaning": "📋 Command meaning",
+    "safety_check": "🔒 Safety check",
+    "executing_command": "🚀 Executing command",
+    "command_success": "✅ Command executed successfully",
+    "command_failed": "❌ Command execution failed",
+    "task_completed": "🎉 Task completed!",
+    "task_failed": "😞 Task execution failed",
+    "user_cancelled": "❌ User cancelled execution",
+    "user_interrupted": "⚠️  User interrupted execution",
+    
+    # Errors
+    "error": "❌ Error",
+    "missing_openai": "Please install openai library first",
+    "install_openai": "🔧 Run: pip install openai>=1.0.0",
+    "missing_api_key": "Please set DEEPSEEK_API_KEY environment variable",
+    "api_key_instruction": "🔧 Add to ~/.zshrc: export DEEPSEEK_API_KEY='your-api-key'",
+    "client_init_failed": "Failed to initialize client",
+    "api_request_failed": "API request failed",
+    "api_response_error": "API response error",
+    "no_valid_command": "Failed to get valid command",
+    "execution_error": "Execution error",
+    
+    # Network/Proxy errors
+    "proxy_config_error": "Network proxy configuration issue",
+    "proxy_solution_1": "🔧 Solution 1: Install proxy support: pip install httpx[socks] socksio",
+    "proxy_solution_2": "🔧 Solution 2: Temporarily disable proxy for testing:",
+    "proxy_solution_2_cmd": "   unset http_proxy https_proxy all_proxy && km \"your instruction\"",
+    "proxy_solution_3": "🔧 Solution 3: Temporarily comment proxy config in ~/.zshrc",
+    
+    # Safety messages
+    "safe_command": "✅ Command looks safe",
+    "empty_command": "❌ Empty command",
+    "cannot_analyze": "❓ Cannot analyze empty command",
+    "dangerous_command": "⚠️  Potentially dangerous command detected, manual review recommended",
+    "confirm_dangerous": "🤔 Still want to execute? (type 'YES' to confirm): ",
+    "confirm_execution": "❓ Execute this command? (y/N): ",
+    
+    # Safety warnings
+    "warning_rm_root": "⚠️  Recursive deletion of root or important directories",
+    "warning_rm_all": "⚠️  Recursive deletion of all files",
+    "warning_dd_device": "⚠️  Direct write to device file",
+    "warning_format_disk": "⚠️  Disk formatting operation",
+    "warning_background_process": "⚠️  Background execution of potentially malicious process",
+    "warning_download_execute": "⚠️  Download and execute unknown script",
+    
+    # Command analysis
+    "analysis_find_files": "🔍 Find files",
+    "analysis_find_dirs": "🔍 Find directories",
+    "analysis_list_detailed": "📋 List files in detail",
+    "analysis_list_files": "📋 List files",
+    "analysis_delete_recursive": "🗑️  Recursively delete files/folders",
+    "analysis_delete_files": "🗑️  Delete files",
+    "analysis_move_rename": "📦 Move/rename files",
+    "analysis_copy_recursive": "📋 Recursively copy folders",
+    "analysis_copy_files": "📋 Copy files",
+    "analysis_search_text": "🔍 Search text content",
+    "analysis_compress": "📦 Compress/decompress files",
+    "analysis_zip": "📦 ZIP compression/decompression",
+    "analysis_chmod": "🔐 Modify file permissions",
+    "analysis_chown": "👤 Modify file owner",
+    "analysis_mkdir": "📁 Create folder",
+    "analysis_view_file": "📖 View file content",
+    "analysis_view_partial": "📖 View file head/tail",
+    "analysis_sort": "🔄 Sort",
+    "analysis_statistics": "📊 Statistics",
+    "analysis_disk_usage": "📊 Check disk usage",
+    "analysis_processes_all": "🖥️  View all processes",
+    "analysis_processes": "🖥️  View processes",
+    "analysis_kill_process": "❌ Kill process",
+    "analysis_download": "⬇️  Download file",
+    "analysis_execute": "🔧 Execute command",
+}

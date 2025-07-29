@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""
+km - Natural Language Command Line Tool
+Main entry point
+"""
+
+import sys
+import os
+import argparse
+
+# Add src directory to path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
+
+from km import (
+    init_client, query_deepseek, analyze_command, 
+    check_command_safety, execute_command,
+    init_i18n, _
+)
+
+def parse_arguments():
+    """Parse command line arguments"""
+    parser = argparse.ArgumentParser(
+        description=_("app_description"),
+        formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    
+    parser.add_argument(
+        'instruction', 
+        nargs='*',
+        help=_("user_instruction")
+    )
+    
+    parser.add_argument(
+        '--lang', '--language',
+        choices=['zh_CN', 'en_US', 'auto'],
+        default='auto',
+        help='Interface language (zh_CN=Chinese, en_US=English, auto=detect)'
+    )
+    
+    parser.add_argument(
+        '--yes', '-y',
+        action='store_true',
+        help='Automatically confirm execution (use with caution)'
+    )
+    
+    parser.add_argument(
+        '--version', '-v',
+        action='version',
+        version='km 1.1.0'
+    )
+    
+    return parser.parse_args()
+
+def show_help():
+    """Show usage help"""
+    print(_("app_name"))
+    print(_("usage"))
+    print(_("example_prefix"))
+    for example in _("examples"):
+        print(f"  {example}")
+
+def safe_input(prompt, default=""):
+    """Safe input with fallback for non-interactive environments"""
+    try:
+        return input(prompt)
+    except (EOFError, KeyboardInterrupt):
+        print("\n" + _("user_cancelled"))
+        return default
+
+def main():
+    """Main function"""
+    # Parse arguments first to get language preference
+    args = parse_arguments()
+    
+    # Initialize i18n
+    if args.lang == 'auto':
+        i18n = init_i18n()
+    else:
+        i18n = init_i18n(args.lang)
+    
+    # Check if instruction provided
+    if not args.instruction:
+        show_help()
+        sys.exit(1)
+    
+    # Get user instruction
+    user_instruction = " ".join(args.instruction)
+    
+    print(_("app_name"))
+    print("=" * 50)
+    print(f"{_('user_instruction')}: {user_instruction}")
+    print()
+    
+    # Initialize client
+    client = init_client()
+    if not client:
+        sys.exit(1)    # Query API for command
+    command = query_deepseek(client, user_instruction, i18n.locale)
+    if not command:
+        print(_("error") + ": " + _("no_valid_command"))
+        sys.exit(1)
+    
+    print(f"{_('generated_command')}: {command}")
+    
+    # Analyze command meaning
+    meaning = analyze_command(command)
+    print(f"{_('command_meaning')}: {meaning}")
+    
+    # Safety check
+    is_safe, safety_msg = check_command_safety(command)
+    print(f"{_('safety_check')}: {safety_msg}")
+    
+    if not is_safe:
+        print(_("dangerous_command"))
+        if args.yes:
+            response = "YES"
+        else:
+            response = safe_input(_("confirm_dangerous"))
+        if response != "YES":
+            print(_("user_cancelled"))
+            sys.exit(0)
+    
+    print()
+    # Confirm execution
+    if args.yes:
+        response = "y"
+    else:
+        response = safe_input(_("confirm_execution")).lower().strip()
+    
+    if response in ['y', 'yes']:
+        print()
+        success = execute_command(command)
+        if success:
+            print(_("task_completed"))
+        else:
+            print(_("task_failed"))
+            sys.exit(1)
+    else:
+        print(_("user_cancelled"))
+        sys.exit(0)
+
+if __name__ == "__main__":
+    main()

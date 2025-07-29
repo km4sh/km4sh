@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""
+km - Natural Language Command Line Tool
+
+A tool that converts natural language instructions to shell commands and executes them.
+Supports both Chinese and English interfaces.
+"""
+
+__version__ = "1.1.0"
+__author__ = "km development team"
+
+from .core import (
+    init_client,
+    query_deepseek,
+    analyze_command,
+    check_command_safety,
+    execute_command
+)
+
+from .i18n import init_i18n, get_i18n, _
+
+__all__ = [
+    'init_client',
+    'query_deepseek', 
+    'analyze_command',
+    'check_command_safety',
+    'execute_command',
+    'init_i18n',
+    'get_i18n',
+    '_'
+]
