@@ -6,6 +6,7 @@ Sudo detection and privilege management for km
 import os
 import subprocess
 import re
+import platform
 from typing import Tuple, List, Optional
 from .i18n import _
 
@@ -13,17 +14,35 @@ class PrivilegeManager:
     """Handle privilege requirements and sudo detection"""
     
     def __init__(self):
-        self.is_root = os.geteuid() == 0
+        self.is_root = self._check_is_root()
         self.has_sudo = self._check_sudo_availability()
         self.sudo_required_patterns = self._get_sudo_patterns()
+    
+    def _check_is_root(self) -> bool:
+        """Check if running as root/administrator (cross-platform)"""
+        try:
+            if platform.system() == 'Windows':
+                # On Windows, check if running as administrator
+                import ctypes
+                return ctypes.windll.shell32.IsUserAnAdmin() != 0
+            else:
+                # On Unix-like systems, check if uid is 0
+                return os.geteuid() == 0
+        except (AttributeError, ImportError, OSError):
+            # Fallback: assume not root if we can't determine
+            return False
     
     def _check_sudo_availability(self) -> bool:
         """Check if sudo is available and user has sudo privileges"""
         if self.is_root:
-            return False  # Root doesn't need sudo
+            return False  # Root/Admin doesn't need sudo
+        
+        # On Windows, sudo is not typically available
+        if platform.system() == 'Windows':
+            return False
         
         try:
-            # Check if sudo command exists
+            # Check if sudo command exists (Unix-like systems)
             result = subprocess.run(['which', 'sudo'], 
                                   capture_output=True, 
                                   text=True)

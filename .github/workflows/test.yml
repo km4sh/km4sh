@@ -39,12 +39,12 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
     
     - name: Cache pip dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt', '**/pyproject.toml') }}
@@ -81,17 +81,49 @@ jobs:
     - name: Test CLI cross-platform functionality
       shell: bash
       run: |
-        # Test help display
-        python km.py --help > /dev/null 2>&1 || echo "Help command test"
-        python km.py --version || echo "Version command test"
+        # Test help display (should always work)
+        python km.py --help > /dev/null 2>&1
+        if [ $? -eq 0 ]; then
+          echo "[PASS] Help command works"
+        else
+          echo "[FAIL] Help command failed"
+          exit 1
+        fi
         
-        # Test language selection
-        python km.py --lang zh_CN --show-config || echo "Chinese language test"
-        python km.py --lang en_US --show-config || echo "English language test"
+        # Test version display
+        version_output=$(python km.py --version 2>&1)
+        if [[ "$version_output" =~ "km" ]]; then
+          echo "[PASS] Version command works: $version_output"
+        else
+          echo "[FAIL] Version command failed: $version_output"
+          exit 1
+        fi
         
-        # Test setup commands (with cancellation)
-        echo "" | python km.py --setup-personalization || echo "Personalization setup test"
-        echo "5" | python km.py --setup-custom-prompts || echo "Custom prompts setup test"
+        # Test language selection (should not fail on cross-platform)
+        python km.py --lang zh_CN --show-config > /dev/null 2>&1
+        if [ $? -eq 0 ]; then
+          echo "[PASS] Chinese language selection works"
+        else
+          echo "[FAIL] Chinese language selection failed"
+          exit 1
+        fi
+        
+        python km.py --lang en_US --show-config > /dev/null 2>&1
+        if [ $? -eq 0 ]; then
+          echo "[PASS] English language selection works"
+        else
+          echo "[FAIL] English language selection failed"
+          exit 1
+        fi
+        
+        # Test setup commands (with cancellation) - these should not fail
+        echo "" | python km.py --setup-personalization > /dev/null 2>&1
+        if [ $? -eq 0 ]; then
+          echo "[PASS] Personalization setup works"
+        else
+          echo "[FAIL] Personalization setup failed"
+          exit 1
+        fi
     
     - name: Test platform-specific functionality
       shell: bash
@@ -127,12 +159,12 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.11'
     
     - name: Cache pip dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: ~/.cache/pip
         key: ubuntu-pip-quality-${{ hashFiles('**/pyproject.toml') }}
@@ -171,7 +203,7 @@ jobs:
     
     - name: Upload security report
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: security-report
         path: bandit-report.json
@@ -189,7 +221,7 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.11'
     
@@ -232,7 +264,7 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.11'
     
