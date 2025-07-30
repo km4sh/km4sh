@@ -6,6 +6,8 @@ Core functionality for km command line tool
 import os
 import subprocess
 import re
+import time
+import sys
 from typing import Optional, Tuple, Dict, Any
 from enum import Enum
 
@@ -270,7 +272,12 @@ def init_client_for_test(api_key: str, base_url: str):
 
 def query_api(client, provider: APIProvider, user_instruction: str, locale: str = "zh_CN", personalization_manager=None):
     """Query API for command (supports multiple providers)"""
-    print(_("searching"))
+    # Show API provider info
+    provider_name = "DeepSeek" if provider == APIProvider.DEEPSEEK else "Volcengine/Doubao"
+    print(f"{_('searching')} ({_('using_api').format(provider=provider_name)})")
+    
+    # Record start time
+    start_time = time.time()
     
     try:
         # Get base system prompt first
@@ -298,16 +305,20 @@ def query_api(client, provider: APIProvider, user_instruction: str, locale: str 
         
         response = client.chat.completions.create(**payload)
         
+        # Calculate response time
+        response_time = time.time() - start_time
+        
         if response.choices and response.choices[0].message:
             command = response.choices[0].message.content.strip()
-            print(_("command_received"))
+            print(f"{_('command_received')} ({_('response_time').format(time=response_time)})")
             return command
         else:
             print(_("error") + ": " + _("api_response_error"))
             return None
             
     except Exception as e:
-        print(_("error") + ": " + _("api_request_failed") + f": {e}")
+        response_time = time.time() - start_time
+        print(f"{_('error')}: {_('api_request_failed')}: {e} ({_('response_time').format(time=response_time)})")
         return None
 
 def analyze_command(command: str) -> str:
@@ -376,30 +387,78 @@ def check_command_safety(command: str) -> Tuple[bool, str]:
     
     return True, _("safe_command")
 
+def add_to_shell_history(command: str):
+    """Add command to shell history"""
+    try:
+        platform = get_platform()
+        shell_type = platform.shell_type
+        
+        # Get user's home directory
+        home = os.path.expanduser("~")
+        
+        if shell_type == "bash":
+            history_file = os.path.join(home, ".bash_history")
+        elif shell_type == "zsh":
+            history_file = os.path.join(home, ".zsh_history")
+        elif shell_type == "fish":
+            history_file = os.path.join(home, ".local/share/fish/fish_history")
+        elif shell_type in ["cmd", "powershell"]:
+            # Windows doesn't have persistent history files in the same way
+            return
+        else:
+            # Try bash history as fallback
+            history_file = os.path.join(home, ".bash_history")
+        
+        # Append command to history file
+        if os.path.exists(os.path.dirname(history_file)) or shell_type in ["bash", "zsh"]:
+            with open(history_file, "a", encoding="utf-8") as f:
+                if shell_type == "zsh":
+                    # Zsh history format: : timestamp:duration;command
+                    timestamp = int(time.time())
+                    f.write(f": {timestamp}:0;{command}\n")
+                elif shell_type == "fish":
+                    # Fish history format is more complex, simplified here
+                    timestamp = int(time.time())
+                    f.write(f"- cmd: {command}\n  when: {timestamp}\n")
+                else:
+                    # Bash format
+                    f.write(f"{command}\n")
+                    
+    except Exception as e:
+        # Silently ignore history errors to not interrupt command execution
+        pass
+
+
 def execute_command(command: str) -> bool:
     """Execute command using platform-appropriate method"""
     try:
         platform = get_platform()
         
-        print(f"{_('executing_command')}: {command}")
-        print("-" * 50)
+        # Display command prominently
+        print("\n" + "="*60)
+        print(f"{_('executing_command')}:")
+        print(f"📋 {command}")
+        print("="*60)
+        
+        # Add to shell history before execution
+        add_to_shell_history(command)
         
         # Use platform-aware execution
         result = platform.execute_command(command, capture_output=False)
         
-        print("-" * 50)
+        print("="*60)
         if result.returncode == 0:
             print(_("command_success"))
             return True
         else:
-            print(_("command_failed") + f" ({_('error')}: {result.returncode})")
+            print(f"{_('command_failed')} ({_('error')}: {result.returncode})")
             return False
             
     except KeyboardInterrupt:
         print(f"\n{_('user_interrupted')}")
         return False
     except Exception as e:
-        print(_("error") + ": " + _("execution_error") + f": {e}")
+        print(f"{_('error')}: {_('execution_error')}: {e}")
         return False
 
 
@@ -433,8 +492,11 @@ def process_request(query: str) -> bool:
         if not command:
             return False
             
-        # Display generated command
-        print(f"\n{_('generated_command')}: {command}")
+        # Display generated command prominently
+        print("\n" + "🎯" + "="*58 + "🎯")
+        print(f"{_('generated_command')}:")
+        print(f"📝 {command}")
+        print("🎯" + "="*58 + "🎯")
         
         # Analyze and display command
         meaning = analyze_command(command)
@@ -445,8 +507,8 @@ def process_request(query: str) -> bool:
         print(f"{_('safety_check')}: {warning}")
         
         if not is_safe:
-            print(_("dangerous_command_warning"))
-            response = input(_("confirm_dangerous_command"))
+            print(f"🚨 {_('dangerous_command_warning')}")
+            response = input(f"{_('confirm_dangerous_command')} ")
             if response.upper() != "YES":
                 print(_("user_cancelled"))
                 return False
@@ -459,14 +521,13 @@ def process_request(query: str) -> bool:
         else:
             # Ask for execution confirmation
             print()
-            response = input(_("confirm_execution")).lower().strip()
+            response = input(f"{_('confirm_execution')} ").lower().strip()
             
             if response not in ['y', 'yes', '是', '确定']:
                 print(_("user_cancelled"))
                 return False
         
         # Execute command
-        print()
         success = execute_command(command)
         
         if success:

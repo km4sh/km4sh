@@ -219,6 +219,8 @@ MESSAGES = {
     "invalid_choice": "无效选择",
     
     # API配置相关消息
+    "using_api": "使用 {provider} API",
+    "response_time": "响应时间: {time:.2f}s",
     "config_command_help": "配置管理",
     "api_provider_config": "API提供商配置",
     "current_provider": "当前提供商",

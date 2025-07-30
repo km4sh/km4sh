@@ -219,6 +219,8 @@ For more information, visit: https://github.com/km4sh/km4sh""",
     "invalid_choice": "Invalid choice",
     
     # API configuration messages
+    "using_api": "using {provider} API",
+    "response_time": "response time: {time:.2f}s",
     "config_command_help": "Configuration management",
     "api_provider_config": "API provider configuration",
     "current_provider": "Current provider",
