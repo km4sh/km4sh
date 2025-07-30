@@ -54,51 +54,51 @@ def get_system_prompt(locale: str = "zh_CN") -> str:
     shell_info = f"Shell: {platform.shell_type}"
     
     if locale == "zh_CN":
-        base_prompt = f"""你是一个跨平台shell命令专家。用户会给你中文指令，你需要输出对应的shell命令。
+        base_prompt = f"""{_('system_prompt_intro_zh')}
 
-系统信息：
+{_('system_info_label')}
 - {system_info}
 - {shell_info}
 
-要求：
-1. 只输出一行完整的shell命令
-2. 如果需要多个命令，用适当的连接符连接（Windows用 & 或 &&，Unix用 &&）
-3. 不要添加任何解释、注释或额外文本
-4. 根据当前操作系统生成对应的命令：
-   - Windows CMD: 使用 dir, del, copy, move 等命令
-   - Windows PowerShell: 使用 Get-ChildItem, Remove-Item, Copy-Item 等命令
-   - Linux/macOS: 使用 ls, rm, cp, mv 等命令
-5. 如果指令模糊，选择最安全的命令
-6. 只输出命令，不要其他内容
+{_('requirements_label')}
+1. {_('requirement_1')}
+2. {_('requirement_2')}
+3. {_('requirement_3')}
+4. {_('requirement_4')}
+   - {_('requirement_4_windows_cmd')}
+   - {_('requirement_4_windows_ps')}
+   - {_('requirement_4_unix')}
+5. {_('requirement_5')}
+6. {_('requirement_6')}
 
-例子：
-输入：列出当前目录所有图片文件
-Windows CMD输出：dir *.jpg *.jpeg *.png *.gif *.bmp
-Windows PS输出：Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp
-Linux/macOS输出：find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" \\)"""
+{_('example_label')}
+{_('example_input')}
+{_('example_output_cmd')}
+{_('example_output_ps')}
+{_('example_output_unix')}"""
     else:
-        base_prompt = f"""You are a cross-platform shell command expert. Users will give you instructions in natural language, and you need to output the corresponding shell command.
+        base_prompt = f"""{_('system_prompt_intro_en')}
 
-System Information:
+{_('system_info_label')}
 - {system_info}
 - {shell_info}
 
-Requirements:
-1. Output only one complete shell command line
-2. If multiple commands are needed, connect them with appropriate connectors (Windows: & or &&, Unix: &&)
-3. Do not add any explanations, comments, or extra text
-4. Generate commands based on the current operating system:
-   - Windows CMD: Use dir, del, copy, move commands
-   - Windows PowerShell: Use Get-ChildItem, Remove-Item, Copy-Item commands
-   - Linux/macOS: Use ls, rm, cp, mv commands
-5. If the instruction is ambiguous, choose the safest command
-6. Output only the command, nothing else
+{_('requirements_label')}
+1. {_('requirement_1')}
+2. {_('requirement_2')}
+3. {_('requirement_3')}
+4. {_('requirement_4')}
+   - {_('requirement_4_windows_cmd')}
+   - {_('requirement_4_windows_ps')}
+   - {_('requirement_4_unix')}
+5. {_('requirement_5')}
+6. {_('requirement_6')}
 
-Example:
-Input: list all image files in current directory
-Windows CMD Output: dir *.jpg *.jpeg *.png *.gif *.bmp
-Windows PS Output: Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp
-Linux/macOS Output: find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.gif" -o -iname "*.bmp" \\)"""
+{_('example_label')}
+{_('example_input')}
+{_('example_output_cmd')}
+{_('example_output_ps')}
+{_('example_output_unix')}"""
     
     # Apply personalization if available
     if personalization_manager:
@@ -273,7 +273,7 @@ def init_client_for_test(api_key: str, base_url: str):
 def query_api(client, provider: APIProvider, user_instruction: str, locale: str = "zh_CN", personalization_manager=None):
     """Query API for command (supports multiple providers)"""
     # Show API provider info
-    provider_name = "DeepSeek" if provider == APIProvider.DEEPSEEK else "Volcengine/Doubao"
+    provider_name = _('provider_deepseek') if provider == APIProvider.DEEPSEEK else _('provider_volcengine')
     print(f"{_('searching')} ({_('using_api').format(provider=provider_name)})")
     
     # Record start time
@@ -429,6 +429,178 @@ def add_to_shell_history(command: str):
         pass
 
 
+def is_acceptable_exit_code(command: str, exit_code: int) -> bool:
+    """Check if a non-zero exit code should be considered acceptable for certain commands"""
+    # Normalize command to lowercase for pattern matching
+    cmd_lower = command.lower().strip()
+    
+    # Commands that commonly exit with non-zero codes but are still successful
+    acceptable_patterns = {
+        # Git commands
+        'git diff': [1, -13],  # git diff exits with 1 when there are differences, -13 when user exits pager
+        'git log': [1, -13],   # Similar behavior with pager
+        'git show': [1, -13],  # Similar behavior with pager
+        
+        # Pager commands
+        'less': [1, -13, 130], # 130 is SIGINT (Ctrl+C), -13 is common pager exit
+        'more': [1, -13, 130],
+        'view': [1, -13, 130],
+        
+        # Grep commands
+        'grep': [1],           # grep exits with 1 when no matches found (not an error)
+        
+        # Find commands  
+        'find': [1],           # find can exit with 1 for permission denied but still show results
+        
+        # Comparison commands
+        'diff': [1],           # diff exits with 1 when files differ (expected behavior)
+        'cmp': [1],            # cmp exits with 1 when files differ
+    }
+    
+    # Check each pattern
+    for pattern, acceptable_codes in acceptable_patterns.items():
+        if pattern in cmd_lower and exit_code in acceptable_codes:
+            return True
+    
+    # Special case: any command that starts with git and involves paging
+    if cmd_lower.startswith('git ') and exit_code in [-13, 1, 130]:
+        return True
+        
+    return False
+
+
+def should_offer_command_retry(command: str, exit_code: int, error_output: str) -> bool:
+    """Determine if we should offer to retry the command based on the error"""
+    # Only offer retry for certain types of errors that suggest parameter/syntax issues
+    error_indicators = [
+        # PowerShell parameter errors
+        "parameter cannot be found",
+        "parameterbindingexception",
+        "parameter name",
+        "parameter is not valid",
+        
+        # Command not found errors
+        "command not found",
+        "is not recognized as",
+        "no such file or directory",
+        
+        # Syntax errors
+        "syntax error",
+        "invalid option",
+        "invalid argument",
+        "unrecognized option",
+        "unknown option",
+        
+        # Permission errors that might be solvable with different approach
+        "permission denied",
+        "access denied",
+        
+        # Invalid parameter values
+        "invalid value",
+        "out of range",
+        "not a valid",
+    ]
+    
+    # Check if error output contains any of these indicators
+    error_lower = error_output.lower()
+    for indicator in error_indicators:
+        if indicator in error_lower:
+            return True
+    
+    # Also check for common exit codes that indicate parameter issues
+    parameter_error_codes = [1, 2, 126, 127]  # Common codes for parameter/command issues
+    if exit_code in parameter_error_codes:
+        return True
+    
+    return False
+
+
+def offer_command_retry(command: str, error_output: str) -> bool:
+    """Offer to retry the command with AI-generated fix based on error"""
+    from .i18n import get_current_locale
+    from .personalization import PersonalizationManager
+    
+    try:
+        print(f"\n🤔 {_('command_error_detected')}")
+        print(f"💡 {_('offer_retry_with_fix')}")
+        
+        response = input(f"❓ {_('retry_command_question')} (y/N): ").lower().strip()
+        
+        if response not in ['y', 'yes', '是', '确定']:
+            return False
+        
+        print(f"\n🔧 {_('analyzing_error_and_fixing')}")
+        
+        # Get current locale and personalization
+        locale = get_current_locale()
+        pm = PersonalizationManager()
+        
+        # Initialize client
+        client, provider = init_client()
+        if not client:
+            print(f"❌ {_('failed_to_initialize_client')}")
+            return False
+        
+        # Create a prompt to fix the command based on the error
+        fix_instruction = create_fix_instruction(command, error_output, locale)
+        
+        # Query API for fixed command
+        fixed_command = query_api(client, provider, fix_instruction, locale, pm)
+        if not fixed_command:
+            print(f"❌ {_('failed_to_generate_fix')}")
+            return False
+        
+        # Display the fixed command
+        print(f"\n🎯 {_('suggested_fix')}:")
+        print(f"📝 {fixed_command}")
+        
+        # Ask for confirmation to execute the fixed command
+        response = input(f"\n❓ {_('execute_fixed_command')} (y/N): ").lower().strip()
+        
+        if response not in ['y', 'yes', '是', '确定']:
+            print(_("user_cancelled"))
+            return False
+        
+        # Execute the fixed command
+        return execute_command(fixed_command)
+        
+    except Exception as e:
+        print(f"❌ {_('error')}: {_('retry_failed')}: {e}")
+        return False
+
+
+def create_fix_instruction(original_command: str, error_output: str, locale: str = "zh_CN") -> str:
+    """Create instruction for AI to fix the command based on error"""
+    if locale == "zh_CN":
+        return f"""{_('fix_intro')}
+
+{_('original_command_label')} {original_command}
+
+{_('error_info_label')}
+{error_output}
+
+{_('fix_requirements_label')}
+1. {_('fix_req_1')}
+2. {_('fix_req_2')}
+3. {_('fix_req_3')}
+4. {_('fix_req_4')}
+5. {_('fix_req_5')}"""
+    else:
+        return f"""{_('fix_intro')}
+
+{_('original_command_label')} {original_command}
+
+{_('error_info_label')}
+{error_output}
+
+{_('fix_requirements_label')}
+1. {_('fix_req_1')}
+2. {_('fix_req_2')}
+3. {_('fix_req_3')}
+4. {_('fix_req_4')}
+5. {_('fix_req_5')}"""
+
+
 def execute_command(command: str) -> bool:
     """Execute command using platform-appropriate method"""
     try:
@@ -444,15 +616,54 @@ def execute_command(command: str) -> bool:
         add_to_shell_history(command)
         
         # Use platform-aware execution
-        result = platform.execute_command(command, capture_output=False)
+        result = platform.execute_command(command, capture_output=True)  # Capture output for error analysis
+        
+        # Print the output if there was any
+        if result.stdout:
+            stdout_content = result.stdout
+            if isinstance(stdout_content, bytes):
+                stdout_content = stdout_content.decode('utf-8', errors='ignore')
+            print(stdout_content)
+            
+        if result.stderr:
+            stderr_content = result.stderr
+            if isinstance(stderr_content, bytes):
+                stderr_content = stderr_content.decode('utf-8', errors='ignore')
+            print(stderr_content)
         
         print("="*60)
+        
+        # Check if command succeeded or if it's an acceptable exit code
         if result.returncode == 0:
             print(_("command_success"))
             return True
         else:
-            print(f"{_('command_failed')} ({_('error')}: {result.returncode})")
-            return False
+            # Some commands return non-zero exit codes that are still considered successful
+            if is_acceptable_exit_code(command, result.returncode):
+                print(_("command_success"))
+                return True
+            else:
+                print(f"{_('command_failed')} ({_('error')}: {result.returncode})")
+                
+                # Check if this looks like a parameter/syntax error that could be fixed
+                error_output = ""
+                if result.stderr:
+                    stderr_content = result.stderr
+                    if isinstance(stderr_content, bytes):
+                        error_output = stderr_content.decode('utf-8', errors='ignore')
+                    else:
+                        error_output = str(stderr_content)
+                elif result.stdout:
+                    stdout_content = result.stdout
+                    if isinstance(stdout_content, bytes):
+                        error_output = stdout_content.decode('utf-8', errors='ignore')
+                    else:
+                        error_output = str(stdout_content)
+                
+                if should_offer_command_retry(command, result.returncode, error_output):
+                    return offer_command_retry(command, error_output)
+                
+                return False
             
     except KeyboardInterrupt:
         print(f"\n{_('user_interrupted')}")
