@@ -85,9 +85,9 @@ jobs:
       run: |
         # Basic CLI tests (detailed testing is done in cross-platform test)
         echo "[INFO] Testing basic CLI commands..."
-        python km.py --help > /dev/null
-        python km.py --version
-        python km.py --show-config > /dev/null
+        python -m km --help > /dev/null
+        python -m km --version
+        python -m km --show-config > /dev/null
         echo "[PASS] Basic CLI commands work"
     
     - name: Test platform-specific functionality
@@ -200,7 +200,7 @@ jobs:
       if: env.DEEPSEEK_API_KEY != ''
       run: |
         echo "[API] API key found, running API tests"
-        timeout 30 python km.py --yes "echo test" || echo "[PASS] API test completed"
+        timeout 30 python -m km --yes "echo test" || echo "[PASS] API test completed"
     
     - name: Skip API tests if no key
       # Run this step if no environment variable is set
@@ -217,8 +217,8 @@ jobs:
       if: env.DEEPSEEK_API_KEY != ''
       run: |
         echo "[API] API key found, running personalized API tests"
-        echo -e "1\n3\n2\nprefer safe commands\n\n" | python km.py --setup-personalization || echo "Setup completed"
-        timeout 30 python km.py --yes "list files safely" || echo "[PASS] Personalized API test completed"
+        echo -e "1\n3\n2\nprefer safe commands\n\n" | python -m km --setup-personalization || echo "Setup completed"
+        timeout 30 python -m km --yes "list files safely" || echo "[PASS] Personalized API test completed"
 
   documentation-and-examples:
     name: Documentation & Examples
@@ -241,16 +241,16 @@ jobs:
     - name: Test README examples
       run: |
         # Test that examples in README are valid
-        python km.py --help > /dev/null
-        python km.py --version
-        python km.py --show-config
+        python -m km --help > /dev/null
+        python -m km --version
+        python -m km --show-config
     
     - name: Check documentation completeness
       run: |
         # Check that all CLI options are documented
         python -c "
         import subprocess, sys
-        help_output = subprocess.run([sys.executable, 'km.py', '--help'], capture_output=True, text=True)
+        help_output = subprocess.run([sys.executable, '-m', 'km', '--help'], capture_output=True, text=True)
         print('[PASS] Help output length:', len(help_output.stdout))
         print('[PASS] Contains personalization options:', 'Personalization Options' in help_output.stdout)
         "

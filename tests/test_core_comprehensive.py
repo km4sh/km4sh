@@ -218,12 +218,16 @@ class TestSystemPrompt:
     
     def test_get_system_prompt_chinese(self):
         """Test Chinese system prompt generation"""
+        # Initialize i18n for Chinese
+        init_i18n("zh_CN")
         prompt = get_system_prompt("zh_CN")
-        assert "shell命令专家" in prompt
+        assert "跨平台shell命令专家" in prompt
         assert "中文指令" in prompt
     
     def test_get_system_prompt_english(self):
         """Test English system prompt generation"""
+        # Initialize i18n for English
+        init_i18n("en_US")
         prompt = get_system_prompt("en_US")
         assert "shell command expert" in prompt
         assert "natural language" in prompt
