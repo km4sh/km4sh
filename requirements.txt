@@ -1,0 +1,8 @@
+# This file is auto-generated from pyproject.toml for CI/CD compatibility
+# For development, use: pip install -e .[dev]
+# For production, use: pip install km4sh
+
+openai>=1.0.0
+requests>=2.28.0
+httpx[socks]>=0.24.0
+socksio>=1.0.0
