@@ -14,6 +14,7 @@ class PrivilegeManager:
     """Handle privilege requirements and sudo detection"""
     
     def __init__(self):
+        self.is_windows = platform.system().lower() == 'windows'
         self.is_root = self._check_is_root()
         self.has_sudo = self._check_sudo_availability()
         self.sudo_required_patterns = self._get_sudo_patterns()
@@ -21,7 +22,7 @@ class PrivilegeManager:
     def _check_is_root(self) -> bool:
         """Check if running as root/administrator (cross-platform)"""
         try:
-            if platform.system() == 'Windows':
+            if self.is_windows:
                 # On Windows, check if running as administrator
                 import ctypes
                 return ctypes.windll.shell32.IsUserAnAdmin() != 0
@@ -30,6 +31,16 @@ class PrivilegeManager:
                 return os.geteuid() == 0
         except (AttributeError, ImportError, OSError):
             # Fallback: assume not root if we can't determine
+            return False
+    
+    def _is_admin(self) -> bool:
+        """Check if running as administrator on Windows"""
+        if not self.is_windows:
+            return False
+        try:
+            import ctypes
+            return ctypes.windll.shell32.IsUserAnAdmin() != 0
+        except:
             return False
     
     def _check_sudo_availability(self) -> bool:
@@ -176,13 +187,29 @@ class PrivilegeManager:
     
     def get_privilege_info(self) -> dict:
         """Get current privilege information"""
-        return {
+        info = {
             'is_root': self.is_root,
             'has_sudo': self.has_sudo,
-            'user_id': os.getuid(),
-            'effective_user_id': os.geteuid(),
-            'groups': os.getgroups() if hasattr(os, 'getgroups') else [],
         }
+        
+        # Platform-specific user info
+        if not self.is_windows:
+            # Unix-like systems
+            info.update({
+                'user_id': os.getuid(),
+                'effective_user_id': os.geteuid(),
+                'groups': os.getgroups() if hasattr(os, 'getgroups') else [],
+            })
+        else:
+            # Windows systems
+            info.update({
+                'user_id': os.getpid(),  # Use process ID as substitute
+                'effective_user_id': os.getpid(),
+                'groups': [],  # Windows groups are handled differently
+                'is_admin': self._is_admin(),
+            })
+        
+        return info
 
 # Global instance
 _privilege_manager = None

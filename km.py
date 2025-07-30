@@ -9,6 +9,7 @@ import sys
 import json
 import subprocess
 import re
+import platform
 from typing import Optional
 try:
     from openai import OpenAI
@@ -16,6 +17,20 @@ except ImportError:
     print("❌ 错误: 请先安装 openai 库")
     print("🔧 运行: pip install openai>=1.0.0")
     sys.exit(1)
+
+# Windows console encoding fix
+if platform.system().lower() == 'windows':
+    import codecs
+    import io
+    
+    # Set stdout/stderr to UTF-8 encoding for Windows
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    else:
+        # Fallback for older Python versions
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+        sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 # 配置
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
@@ -186,6 +201,24 @@ def main():
         print("📖 示例: km \"列出当前文件夹所有图片文件\"")
         print("📖 示例: km \"查找包含python的文件\"")
         sys.exit(1)
+    
+    # 处理特殊参数
+    if sys.argv[1] == '--version':
+        print("🤖 km - 中文命令行工具")
+        print("版本: 1.2.0")
+        print("作者: km Contributors")
+        sys.exit(0)
+    
+    if sys.argv[1] == '--help':
+        print("🤖 km - 中文命令行工具")
+        print("📖 用法: km \"你的中文指令\"")
+        print("📖 示例: km \"列出当前文件夹所有图片文件\"")
+        print("📖 示例: km \"查找包含python的文件\"")
+        print("")
+        print("特殊参数:")
+        print("  --version        显示版本信息")
+        print("  --help           显示帮助信息")
+        sys.exit(0)
     
     # 获取用户输入
     user_instruction = " ".join(sys.argv[1:])

@@ -45,8 +45,13 @@ class ShellPlatform:
     
     def get_system_info(self) -> Dict[str, str]:
         """Get system information"""
+        # Capitalize system name for consistency with tests
+        system_name = self.system.capitalize()
+        if system_name == 'Darwin':
+            system_name = 'Darwin'  # Keep Darwin as is for macOS
+        
         return {
-            'system': self.system,
+            'system': system_name,
             'shell': self.shell_type,
             'platform': platform.platform(),
             'python_version': sys.version.split()[0],
@@ -178,9 +183,9 @@ class ShellPlatform:
         adaptations = {
             # File operations
             r'^ls$': 'dir',
-            r'^ls\s+': 'dir ',
-            r'^ls\s+-la': 'dir',
+            r'^ls\s+-la?': 'dir /a',
             r'^ls\s+-l': 'dir',
+            r'^ls\s+': 'dir ',
             r'^cat\s+': 'type ',
             r'^rm\s+': 'del ',
             r'^rm\s+-rf\s+': 'rmdir /s /q ',
@@ -209,16 +214,28 @@ class ShellPlatform:
             # Archive operations
             r'^tar\s+-czf\s+': 'powershell Compress-Archive -Path . -DestinationPath ',
             r'^tar\s+-xzf\s+': 'powershell Expand-Archive -Path ',
-            
-            # Path separators
-            r'/': '\\',  # Convert forward slashes to backslashes
         }
         
-        # Apply adaptations
+        # Apply command adaptations first
         adapted_command = command
         for pattern, replacement in adaptations.items():
             import re
-            adapted_command = re.sub(pattern, replacement, adapted_command)
+            if pattern != r'/':  # Skip path separator replacement for now
+                adapted_command = re.sub(pattern, replacement, adapted_command)
+        
+        # Apply path separator replacement more carefully
+        # Only replace forward slashes that look like paths (contain dots or are at start of argument)
+        import re
+        # Replace paths like ./file, ../file, /path/to/file, but not command flags like /a
+        path_patterns = [
+            r'(\s|^)(\./[\w/.-]+)',  # ./relative/path
+            r'(\s|^)(\.\.?/[\w/.-]+)',  # ../relative/path or ../path  
+            r'(\s|^)(/[\w/.-]+/[\w.-]+)',  # /absolute/path/with/file
+            r'(\s|^)([\w.-]+/[\w/.-]+)',  # relative/path/with/file
+        ]
+        
+        for pattern in path_patterns:
+            adapted_command = re.sub(pattern, lambda m: m.group(1) + m.group(2).replace('/', r'\\'), adapted_command)
         
         return adapted_command
     
