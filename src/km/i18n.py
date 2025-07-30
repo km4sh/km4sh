@@ -74,6 +74,10 @@ def get_i18n() -> I18n:
         _i18n = I18n()
     return _i18n
 
+def get_current_locale() -> str:
+    """Get current locale"""
+    return get_i18n().locale
+
 def _(key: str, *args, **kwargs) -> str:
     """Shorthand for getting localized message"""
     return get_i18n().format(key, *args, **kwargs)

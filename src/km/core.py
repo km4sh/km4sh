@@ -6,7 +6,8 @@ Core functionality for km command line tool
 import os
 import subprocess
 import re
-from typing import Optional, Tuple
+from typing import Optional, Tuple, Dict, Any
+from enum import Enum
 
 try:
     from openai import OpenAI
@@ -16,9 +17,24 @@ except ImportError:
 from .i18n import _
 from .platform import get_platform
 
-# Configuration
-API_KEY = os.getenv("API_KEY") or os.getenv("DEEPSEEK_API_KEY")  # Backward compatibility
-DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+class APIProvider(Enum):
+    """Supported API providers"""
+    DEEPSEEK = "deepseek"
+    VOLCENGINE = "volcengine"
+
+# API Configuration
+API_CONFIGS = {
+    APIProvider.DEEPSEEK: {
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-chat",
+        "api_key_env": ["API_KEY", "DEEPSEEK_API_KEY"],  # Multiple env var options
+    },
+    APIProvider.VOLCENGINE: {
+        "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+        "model": "doubao-seed-1-6-flash-250715",
+        "api_key_env": ["ARK_API_KEY", "API_KEY"],  # Volcengine prefers ARK_API_KEY
+    }
+}
 
 def get_system_prompt(locale: str = "zh_CN") -> str:
     """Get system prompt based on locale, platform, and personalization"""
@@ -89,56 +105,113 @@ Linux/macOS Output: find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.j
     
     return base_prompt
 
-def check_and_get_api_key() -> Optional[str]:
-    """Check for API key and prompt user if not found"""
-    # First check environment variables
-    api_key = API_KEY
-    if api_key:
-        return api_key
-    
-    # If not found, check personalization config
+def get_api_provider() -> APIProvider:
+    """Determine which API provider to use based on config file or environment"""
+    # First check personalization config
     try:
-        from .personalization import get_personalization_manager
-        personalization_manager = get_personalization_manager()
-        stored_key = personalization_manager.get_api_key()
-        if stored_key:
-            return stored_key
+        from .personalization import PersonalizationManager
+        pm = PersonalizationManager()
+        provider_name = pm.get_api_provider()
+        
+        # Only use config provider if it has a valid API key
+        if pm.has_valid_api_key(provider_name):
+            return APIProvider(provider_name)
     except ImportError:
         pass
     
-    # If still not found, prompt user for first-time setup
-    print(_("api_key_required"))
-    api_key = input(_("api_key_prompt")).strip()
+    # Fallback to environment variables
+    # Check for Volcengine API key first (more specific)
+    if os.getenv("ARK_API_KEY"):
+        return APIProvider.VOLCENGINE
     
-    if not api_key:
-        return None
+    # Check for generic or DeepSeek API key
+    if os.getenv("API_KEY") or os.getenv("DEEPSEEK_API_KEY"):
+        return APIProvider.DEEPSEEK
     
-    # Save to personalization config
+    # Default to DeepSeek for backward compatibility
+    return APIProvider.DEEPSEEK
+
+def get_api_key_for_provider(provider: APIProvider) -> Optional[str]:
+    """Get API key for the specified provider"""
+    config = API_CONFIGS[provider]
+    for env_var in config["api_key_env"]:
+        api_key = os.getenv(env_var)
+        if api_key:
+            return api_key
+    return None
+
+def check_and_get_api_key() -> Tuple[Optional[str], APIProvider]:
+    """Check for API key and determine provider. Returns (api_key, provider)"""
+    # Determine the best available provider
+    provider = get_api_provider()
+    
+    # First check personalization config
     try:
-        from .personalization import get_personalization_manager
-        personalization_manager = get_personalization_manager()
-        if personalization_manager.save_api_key(api_key):
-            print(_("api_key_saved"))
-        else:
-            print(_("api_key_save_failed"))
+        from .personalization import PersonalizationManager
+        pm = PersonalizationManager()
+        
+        # If we have a configured provider with valid key, use it
+        if pm.has_valid_api_key(provider.value):
+            api_key = pm.get_api_key(provider.value)
+            return api_key, provider
+        
+        # Otherwise check if any other provider has a key
+        for other_provider in ['deepseek', 'volcengine']:
+            if pm.has_valid_api_key(other_provider):
+                pm.set_api_provider(other_provider)  # Update current provider
+                api_key = pm.get_api_key(other_provider)
+                return api_key, APIProvider(other_provider)
+                
     except ImportError:
-        print(_("api_key_save_failed"))
+        pass
     
-    return api_key
+    # Fallback to environment variables
+    api_key = get_api_key_for_provider(provider)
+    if api_key:
+        return api_key, provider
+    
+    # If still not found, prompt user for first-time setup
+    try:
+        from .config_manager import check_and_prompt_api_key
+        from .personalization import PersonalizationManager
+        pm = PersonalizationManager()
+        api_key = check_and_prompt_api_key(pm)
+        if api_key:
+            # Return the key with the current provider (which was set in the prompt function)
+            current_provider = APIProvider(pm.get_api_provider())
+            return api_key, current_provider
+    except ImportError:
+        pass
+    
+    return None, provider
+    
+    return api_key, provider
 
 def init_client():
     """Initialize OpenAI client with proxy-aware configuration"""
     if OpenAI is None:
         print(_("error") + ": " + _("missing_openai"))
         print(_("install_openai"))
-        return None
+        return None, None
     
-    # Get API key with user prompt if needed
-    api_key = check_and_get_api_key()
+    # Get API key and provider with user prompt if needed
+    api_key, provider = check_and_get_api_key()
     if not api_key:
         print(_("error") + ": " + _("missing_api_key"))
         print(_("api_key_instruction"))
-        return None
+        return None, None
+    
+    # Get provider configuration
+    try:
+        from .personalization import PersonalizationManager
+        pm = PersonalizationManager()
+        base_url = pm.get_api_base_url(provider.value)
+        model = pm.get_api_model(provider.value)
+    except ImportError:
+        # Fallback to hardcoded config
+        config = API_CONFIGS[provider]
+        base_url = config["base_url"]
+        model = config["model"]
     
     # Import proxy manager here to avoid circular imports
     try:
@@ -165,9 +238,9 @@ def init_client():
     try:
         client = OpenAI(
             api_key=api_key,
-            base_url=DEEPSEEK_BASE_URL
+            base_url=base_url
         )
-        return client
+        return client, provider
     except Exception as e:
         error_msg = str(e)
         if "socksio" in error_msg or "socks" in error_msg.lower():
@@ -178,10 +251,25 @@ def init_client():
             print(_("proxy_solution_3"))
         else:
             print(_("error") + ": " + _("client_init_failed") + f": {e}")
+        return None, None
+
+def init_client_for_test(api_key: str, base_url: str):
+    """Initialize OpenAI client with specified parameters for testing"""
+    if OpenAI is None:
+        return None
+    
+    try:
+        client = OpenAI(
+            api_key=api_key,
+            base_url=base_url
+        )
+        return client
+    except Exception as e:
+        print(_("error") + ": " + _("client_init_failed") + f": {e}")
         return None
 
-def query_deepseek(client, user_instruction: str, locale: str = "zh_CN", personalization_manager=None):
-    """Query DeepSeek API for command"""
+def query_api(client, provider: APIProvider, user_instruction: str, locale: str = "zh_CN", personalization_manager=None):
+    """Query API for command (supports multiple providers)"""
     print(_("searching"))
     
     try:
@@ -194,8 +282,12 @@ def query_deepseek(client, user_instruction: str, locale: str = "zh_CN", persona
         else:
             system_prompt = base_system_prompt
         
+        # Get model for this provider
+        config = API_CONFIGS[provider]
+        model = config["model"]
+        
         payload = {
-            "model": "deepseek-chat",
+            "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_instruction}
@@ -328,23 +420,17 @@ def process_request(query: str) -> bool:
         # Get current locale
         locale = get_current_locale()
         
-        # Initialize client
-        client = init_client()
+        # Initialize client and get provider
+        client, provider = init_client()
         if not client:
             return False
             
         # Initialize personalization manager
         pm = PersonalizationManager()
         
-        # Query for command
-        result = query_deepseek(client, query, locale, pm)
-        if not result:
-            return False
-            
-        # Extract command from result
-        command = result.get('command', '')
+        # Query for command using the determined provider
+        command = query_api(client, provider, query, locale, pm)
         if not command:
-            print(_("no_valid_command"))
             return False
             
         # Analyze and display command

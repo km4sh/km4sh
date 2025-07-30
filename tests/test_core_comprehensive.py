@@ -12,13 +12,16 @@ from unittest.mock import Mock, patch, MagicMock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
 
 from km.core import (
-    check_and_get_api_key, 
-    init_client, 
-    query_deepseek, 
-    analyze_command, 
-    check_command_safety, 
+    check_and_get_api_key,
+    init_client,
+    query_api,
+    analyze_command,
+    check_command_safety,
     execute_command,
-    get_system_prompt
+    get_system_prompt,
+    APIProvider,
+    get_api_provider,
+    get_api_key_for_provider
 )
 from km.i18n import init_i18n
 
@@ -37,8 +40,9 @@ class TestAPIKeyManagement:
         
         with patch.dict(os.environ, {'API_KEY': 'test-key'}, clear=False):
             os.environ.pop('DEEPSEEK_API_KEY', None)
-            api_key = check_and_get_api_key()
+            api_key, provider = check_and_get_api_key()
             assert api_key == 'test-key'
+            assert provider == APIProvider.DEEPSEEK
     
     @patch('km.personalization.get_personalization_manager')
     @patch('builtins.input', return_value='deepseek-key')
@@ -51,8 +55,25 @@ class TestAPIKeyManagement:
         
         with patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'deepseek-key'}, clear=False):
             os.environ.pop('API_KEY', None)
-            api_key = check_and_get_api_key()
+            api_key, provider = check_and_get_api_key()
             assert api_key == 'deepseek-key'
+            assert provider == APIProvider.DEEPSEEK
+    
+    @patch('km.personalization.get_personalization_manager')
+    @patch('builtins.input', return_value='volcengine-key')
+    def test_get_volcengine_api_key(self, mock_input, mock_personalization):
+        """Test getting Volcengine API key"""
+        # Mock personalization manager to return None
+        mock_manager = Mock()
+        mock_manager.get_api_key.return_value = None
+        mock_personalization.return_value = mock_manager
+        
+        with patch.dict(os.environ, {'ARK_API_KEY': 'volcengine-key'}, clear=False):
+            os.environ.pop('API_KEY', None)
+            os.environ.pop('DEEPSEEK_API_KEY', None)
+            api_key, provider = check_and_get_api_key()
+            assert api_key == 'volcengine-key'
+            assert provider == APIProvider.VOLCENGINE
     
     @patch('km.personalization.get_personalization_manager')
     @patch('builtins.input')
@@ -61,6 +82,7 @@ class TestAPIKeyManagement:
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop('API_KEY', None)
             os.environ.pop('DEEPSEEK_API_KEY', None)
+            os.environ.pop('ARK_API_KEY', None)
             
             mock_input.return_value = 'user-input-key'
             mock_manager = Mock()
@@ -68,9 +90,44 @@ class TestAPIKeyManagement:
             mock_manager.save_api_key.return_value = True
             mock_personalization.return_value = mock_manager
             
-            api_key = check_and_get_api_key()
+            api_key, provider = check_and_get_api_key()
             assert api_key == 'user-input-key'
+            assert provider == APIProvider.DEEPSEEK  # Default provider
             mock_manager.save_api_key.assert_called_once_with('user-input-key')
+
+
+class TestAPIProviders:
+    """Test multiple API provider support"""
+    
+    def test_get_api_provider_volcengine(self):
+        """Test Volcengine provider detection"""
+        with patch.dict(os.environ, {'ARK_API_KEY': 'test-key'}, clear=True):
+            provider = get_api_provider()
+            assert provider == APIProvider.VOLCENGINE
+    
+    def test_get_api_provider_deepseek(self):
+        """Test DeepSeek provider detection"""  
+        with patch.dict(os.environ, {'API_KEY': 'test-key'}, clear=True):
+            provider = get_api_provider()
+            assert provider == APIProvider.DEEPSEEK
+    
+    def test_get_api_provider_default(self):
+        """Test default provider when no keys found"""
+        with patch.dict(os.environ, {}, clear=True):
+            provider = get_api_provider()
+            assert provider == APIProvider.DEEPSEEK  # Default
+    
+    def test_get_api_key_for_volcengine(self):
+        """Test getting API key for Volcengine provider"""
+        with patch.dict(os.environ, {'ARK_API_KEY': 'ark-key'}, clear=True):
+            api_key = get_api_key_for_provider(APIProvider.VOLCENGINE)
+            assert api_key == 'ark-key'
+    
+    def test_get_api_key_for_deepseek(self):
+        """Test getting API key for DeepSeek provider"""
+        with patch.dict(os.environ, {'API_KEY': 'deepseek-key'}, clear=True):
+            api_key = get_api_key_for_provider(APIProvider.DEEPSEEK)
+            assert api_key == 'deepseek-key'
 
 
 class TestCommandAnalysis:
@@ -155,21 +212,23 @@ class TestClientInitialization:
     @patch('km.core.check_and_get_api_key')
     def test_init_client_success(self, mock_get_key, mock_openai):
         """Test successful client initialization"""
-        mock_get_key.return_value = 'test-key'
+        mock_get_key.return_value = ('test-key', APIProvider.DEEPSEEK)
         mock_client = Mock()
         mock_openai.return_value = mock_client
         
-        client = init_client()
+        client, provider = init_client()
         assert client == mock_client
+        assert provider == APIProvider.DEEPSEEK
         mock_openai.assert_called_once()
     
     @patch('km.core.check_and_get_api_key')
     def test_init_client_no_api_key(self, mock_get_key):
         """Test client initialization without API key"""
-        mock_get_key.return_value = None
+        mock_get_key.return_value = (None, APIProvider.DEEPSEEK)
         
-        client = init_client()
+        client, provider = init_client()
         assert client is None
+        assert provider is None
 
 
 @pytest.mark.integration

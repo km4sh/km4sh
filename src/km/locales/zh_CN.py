@@ -50,6 +50,7 @@ MESSAGES = {
     km <自然语言描述>
     km --help | -h        显示此帮助信息
     km --version | -v     显示版本信息
+    km --config | -c      打开配置管理菜单
 
 示例：
     km 列出当前目录下的所有文件
@@ -183,6 +184,8 @@ MESSAGES = {
     "api_key_saved": "✅ API密钥已保存到配置文件",
     "api_key_save_failed": "❌ API密钥保存失败",
     "api_key_required": "首次运行需要配置API密钥",
+    "deepseek_api_setup": "💡 使用DeepSeek API - 请在 https://platform.deepseek.com 获取API key",
+    "volcengine_api_setup": "💡 使用火山引擎API - 请在火山引擎控制台获取ARK_API_KEY",
     
     # Personalization messages
     "config_load_error": "❌ 配置文件加载失败，使用默认设置",
@@ -214,4 +217,58 @@ MESSAGES = {
     "operation_cancelled": "操作已取消",
     "current_custom_prompts": "当前自定义提示符",
     "invalid_choice": "无效选择",
+    
+    # API配置相关消息
+    "config_command_help": "配置管理",
+    "api_provider_config": "API提供商配置",
+    "current_provider": "当前提供商",
+    "provider_status": "提供商状态",
+    "api_key_status": "API密钥状态",
+    "configured": "已配置",
+    "not_configured": "未配置",
+    "set_as_current": "设为当前",
+    "enter_api_key": "请输入API密钥",
+    "api_key_prompt": "API密钥（本地存储，请放心输入）",
+    "api_key_saved": "✅ API密钥已保存",
+    "api_key_removed": "✅ API密钥已删除",
+    "provider_changed": "✅ 提供商已切换到",
+    "invalid_provider": "❌ 无效的提供商",
+    "api_key_empty": "❌ API密钥不能为空",
+    "config_menu_title": "🔧 km4sh 配置菜单",
+    "config_options": [
+        "API提供商设置",
+        "个性化配置",
+        "查看当前配置",
+        "测试API连接",
+        "退出"
+    ],
+    "test_api_connection": "测试API连接",
+    "api_test_success": "✅ API连接测试成功",
+    "api_test_failed": "❌ API连接测试失败",
+    "no_api_key_configured": "❌ 当前提供商未配置API密钥",
+    "api_provider_menu": "选择API提供商",
+    "available_providers": [
+        "DeepSeek (deepseek-chat)",
+        "火山引擎/豆包 (doubao-seed-1-6-flash)",
+        "返回上级菜单"
+    ],
+    "provider_deepseek": "DeepSeek",
+    "provider_volcengine": "火山引擎",
+    "current_config_title": "📋 当前配置状态",
+    "base_url": "API地址",
+    "model_name": "模型名称",
+    "personalization_menu": "个性化配置菜单",
+    "provider_options": "选项",
+    "set_update_api_key": "设置/更新 API Key",
+    "delete_api_key": "删除 API Key",
+    "set_as_current_provider": "设为当前提供商",
+    "test_connection": "测试连接",
+    "back_to_menu": "返回",
+    "confirm_delete_api_key": "确认删除 {provider} 的API密钥? (y/N)",
+    "press_enter_continue": "按回车键继续...",
+    "feature_coming_soon": "此功能将在后续版本中实现...",
+    "no_api_key_detected": "检测到您还没有配置API密钥。请选择一个API提供商并输入密钥：",
+    "deepseek_recommended": "DeepSeek (推荐)",
+    "volcengine_doubao": "火山引擎/豆包",
+    "enter_provider_api_key": "请输入 {provider} 的API密钥：",
 }

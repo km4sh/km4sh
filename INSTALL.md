@@ -27,12 +27,21 @@ km4sh "your natural language command"
 
 ## API Key Setup
 
-On first run, km4sh will prompt you to enter your API key, which will be saved securely for future use.
+km4sh supports multiple AI providers:
 
-Alternatively, set environment variable:
-```bash
-export API_KEY="your-api-key"
-```
+### DeepSeek API (Default)
+On first run, km4sh will prompt you to enter your DeepSeek API key:
+- Get your API key at: https://platform.deepseek.com
+- Set environment variable: `export API_KEY="your-deepseek-api-key"`
+
+### Volcengine API (火山引擎)
+To use Volcengine API, set the ARK_API_KEY environment variable:
+- Get your API key from Volcengine console
+- Set environment variable: `export ARK_API_KEY="your-volcengine-api-key"`
+
+km4sh will automatically detect which provider to use based on available API keys.
+
+Alternatively, API keys will be saved securely on first run for future use.
 
 ## Development Setup
 

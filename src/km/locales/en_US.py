@@ -50,6 +50,7 @@ Usage:
     km <natural language description>
     km --help | -h        Show this help message
     km --version | -v     Show version information
+    km --config | -c      Open configuration management menu
 
 Examples:
     km list all files in current directory
@@ -183,6 +184,8 @@ For more information, visit: https://github.com/km4sh/km4sh""",
     "api_key_saved": "✅ API key saved to configuration file",
     "api_key_save_failed": "❌ Failed to save API key",
     "api_key_required": "API key configuration required for first run",
+    "deepseek_api_setup": "💡 Using DeepSeek API - Get your API key at https://platform.deepseek.com",
+    "volcengine_api_setup": "💡 Using Volcengine API - Get your ARK_API_KEY from Volcengine console",
     
     # Personalization messages
     "config_load_error": "❌ Failed to load config file, using defaults",
@@ -214,4 +217,58 @@ For more information, visit: https://github.com/km4sh/km4sh""",
     "operation_cancelled": "Operation cancelled",
     "current_custom_prompts": "Current custom prompts",
     "invalid_choice": "Invalid choice",
+    
+    # API configuration messages
+    "config_command_help": "Configuration management",
+    "api_provider_config": "API provider configuration",
+    "current_provider": "Current provider",
+    "provider_status": "Provider status",
+    "api_key_status": "API key status",
+    "configured": "Configured",
+    "not_configured": "Not configured",
+    "set_as_current": "Set as current",
+    "enter_api_key": "Enter API key",
+    "api_key_prompt": "API key (stored locally, safe to enter)",
+    "api_key_saved": "✅ API key saved",
+    "api_key_removed": "✅ API key removed",
+    "provider_changed": "✅ Provider switched to",
+    "invalid_provider": "❌ Invalid provider",
+    "api_key_empty": "❌ API key cannot be empty",
+    "config_menu_title": "🔧 km4sh Configuration Menu",
+    "config_options": [
+        "API provider settings",
+        "Personalization settings",
+        "View current configuration",
+        "Test API connection",
+        "Exit"
+    ],
+    "test_api_connection": "Test API connection",
+    "api_test_success": "✅ API connection test successful",
+    "api_test_failed": "❌ API connection test failed",
+    "no_api_key_configured": "❌ No API key configured for current provider",
+    "api_provider_menu": "Select API provider",
+    "available_providers": [
+        "DeepSeek (deepseek-chat)",
+        "Volcengine/Doubao (doubao-seed-1-6-flash)",
+        "Back to main menu"
+    ],
+    "provider_deepseek": "DeepSeek",
+    "provider_volcengine": "Volcengine",
+    "current_config_title": "📋 Current Configuration Status",
+    "base_url": "API URL",
+    "model_name": "Model Name",
+    "personalization_menu": "Personalization settings menu",
+    "provider_options": "Options",
+    "set_update_api_key": "Set/Update API Key",
+    "delete_api_key": "Delete API Key",
+    "set_as_current_provider": "Set as current provider",
+    "test_connection": "Test connection",
+    "back_to_menu": "Back",
+    "confirm_delete_api_key": "Confirm delete API key for {provider}? (y/N)",
+    "press_enter_continue": "Press Enter to continue...",
+    "feature_coming_soon": "This feature will be implemented in future versions...",
+    "no_api_key_detected": "No API key configured. Please select an API provider and enter your key:",
+    "deepseek_recommended": "DeepSeek (Recommended)",
+    "volcengine_doubao": "Volcengine/Doubao",
+    "enter_provider_api_key": "Enter API key for {provider}:",
 }

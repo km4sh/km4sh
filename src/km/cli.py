@@ -37,6 +37,13 @@ def main(args: Optional[List[str]] = None) -> int:
             print(f"km4sh v1.3.0")
             return 0
         
+        # Handle config flag
+        if args[0] in ['-c', '--config', 'config']:
+            from km.config_manager import ConfigManager
+            config_manager = ConfigManager()
+            config_manager.show_main_menu()
+            return 0
+        
         # Join all arguments as the natural language query
         query = ' '.join(args)
         

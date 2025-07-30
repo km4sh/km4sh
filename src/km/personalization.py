@@ -25,7 +25,22 @@ class PersonalizationManager:
     def load_config(self) -> Dict[str, Any]:
         """Load personalization configuration"""
         default_config = {
-            'version': '1.0',
+            'version': '1.1',
+            'api_config': {
+                'provider': 'deepseek',  # deepseek, volcengine
+                'api_keys': {
+                    'deepseek': '',
+                    'volcengine': ''
+                },
+                'custom_base_urls': {
+                    'deepseek': 'https://api.deepseek.com',
+                    'volcengine': 'https://ark.cn-beijing.volces.com/api/v3'
+                },
+                'models': {
+                    'deepseek': 'deepseek-chat',
+                    'volcengine': 'doubao-seed-1-6-flash-250715'
+                }
+            },
             'user_preferences': {
                 'preferred_shell': 'auto',
                 'command_style': 'auto',  # auto, verbose, concise, safe
@@ -77,21 +92,91 @@ class PersonalizationManager:
             print(_("config_save_error"))
             return False
     
-    def get_api_key(self) -> Optional[str]:
-        """Get stored API key"""
-        return self.config.get('api_key')
-    
-    def save_api_key(self, api_key: str) -> bool:
-        """Save API key to configuration"""
-        self.config['api_key'] = api_key
+    def get_api_key(self, provider: str = None) -> Optional[str]:
+        """Get stored API key for specified provider or current provider"""
+        if provider is None:
+            provider = self.get_api_provider()
+        
+        api_config = self.config.get('api_config', {})
+        api_keys = api_config.get('api_keys', {})
+        return api_keys.get(provider, '')
+        
+    def save_api_key(self, api_key: str, provider: str = None) -> bool:
+        """Save API key for specified provider"""
+        if provider is None:
+            provider = self.get_api_provider()
+            
+        self.config.setdefault('api_config', {}).setdefault('api_keys', {})[provider] = api_key
         return self.save_config()
         
-    def remove_api_key(self) -> bool:
-        """Remove stored API key"""
-        if 'api_key' in self.config:
-            del self.config['api_key']
+    def remove_api_key(self, provider: str = None) -> bool:
+        """Remove stored API key for specified provider"""
+        if provider is None:
+            provider = self.get_api_provider()
+            
+        api_config = self.config.get('api_config', {})
+        api_keys = api_config.get('api_keys', {})
+        if provider in api_keys:
+            api_keys[provider] = ''
             return self.save_config()
         return True
+        
+    def get_api_provider(self) -> str:
+        """Get current API provider"""
+        return self.config.get('api_config', {}).get('provider', 'deepseek')
+        
+    def set_api_provider(self, provider: str) -> bool:
+        """Set current API provider"""
+        if provider not in ['deepseek', 'volcengine']:
+            return False
+        self.config.setdefault('api_config', {})['provider'] = provider
+        return self.save_config()
+        
+    def get_api_base_url(self, provider: str = None) -> str:
+        """Get API base URL for provider"""
+        if provider is None:
+            provider = self.get_api_provider()
+            
+        api_config = self.config.get('api_config', {})
+        base_urls = api_config.get('custom_base_urls', {})
+        defaults = {
+            'deepseek': 'https://api.deepseek.com',
+            'volcengine': 'https://ark.cn-beijing.volces.com/api/v3'
+        }
+        return base_urls.get(provider, defaults.get(provider, ''))
+        
+    def get_api_model(self, provider: str = None) -> str:
+        """Get API model for provider"""
+        if provider is None:
+            provider = self.get_api_provider()
+            
+        api_config = self.config.get('api_config', {})
+        models = api_config.get('models', {})
+        defaults = {
+            'deepseek': 'deepseek-chat',
+            'volcengine': 'doubao-seed-1-6-flash-250715'
+        }
+        return models.get(provider, defaults.get(provider, ''))
+        
+    def has_valid_api_key(self, provider: str = None) -> bool:
+        """Check if provider has a valid API key"""
+        api_key = self.get_api_key(provider)
+        return bool(api_key and api_key.strip())
+        
+    def get_all_providers_status(self) -> Dict[str, Dict[str, Any]]:
+        """Get status of all API providers"""
+        providers = ['deepseek', 'volcengine']
+        status = {}
+        
+        for provider in providers:
+            status[provider] = {
+                'has_key': self.has_valid_api_key(provider),
+                'base_url': self.get_api_base_url(provider),
+                'model': self.get_api_model(provider),
+                'is_current': provider == self.get_api_provider()
+            }
+        
+        return status
     
     def _merge_configs(self, default: Dict, user: Dict) -> Dict:
         """Merge user config with default config"""
