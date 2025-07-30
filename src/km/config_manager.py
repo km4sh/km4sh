@@ -15,6 +15,7 @@ class ConfigManager:
     
     def __init__(self):
         self.pm = PersonalizationManager()
+        self.personalization_config = PersonalizationConfigManager(self)
     
     def show_main_menu(self):
         """显示主配置菜单"""
@@ -26,7 +27,11 @@ class ConfigManager:
             for i, option in enumerate(options, 1):
                 print(f"{i}. {option}")
             
-            choice = input(f"\n{_('enter_choice')}: ").strip()
+            try:
+                choice = input(f"\n{_('enter_choice')}: ").strip()
+            except EOFError:
+                print(_('operation_cancelled'))
+                break
             
             if choice == '1':
                 self.show_api_provider_menu()
@@ -199,13 +204,47 @@ class ConfigManager:
     
     def show_personalization_menu(self):
         """显示个性化设置菜单"""
-        print(f"\n{_('personalization_menu')}")
-        print(_('feature_coming_soon'))
-        try:
-            input(_('press_enter_continue'))
-        except EOFError:
-            # 处理EOF情况（如管道输入）
-            pass
+        while True:
+            print(f"\n{_('personalization_menu')}")
+            print("=" * 40)
+            
+            # 显示当前设置概览
+            summary = self.pm.get_config_summary()
+            print(f"🎯 {_('current_config_title').replace('📋 ', '')}:")
+            print(f"  {_('current_work_env')}: {summary.get('work_environment', _('not_set'))}")
+            print(f"  {_('current_experience')}: {summary.get('experience_level', 'intermediate')}")
+            print(f"  {_('current_command_style')}: {summary.get('command_style', 'auto')}")
+            print(f"  {_('custom_prompts')}: {summary.get('custom_prompts_count', 0)} {_('items')}")
+            print()
+            
+            print(f"{_('options')}:")
+            print(f"1. {_('full_personalization_wizard')}")
+            print(f"2. {_('setup_work_env_experience')}")
+            print(f"3. {_('setup_command_output_style')}")
+            print(f"4. {_('manage_custom_prompts')}")
+            print(f"5. {_('view_full_configuration')}")
+            print(f"6. {_('back_to_main_menu')}")
+            
+            try:
+                choice = input(f"\n{_('enter_choice')}: ").strip()
+            except EOFError:
+                print(_('operation_cancelled'))
+                break
+            
+            if choice == '1':
+                self.pm.setup_personalization_wizard()
+            elif choice == '2':
+                self.personalization_config.setup_basic_preferences()
+            elif choice == '3':
+                self.personalization_config.setup_command_style()
+            elif choice == '4':
+                self.pm.setup_custom_prompts()
+            elif choice == '5':
+                self.personalization_config.show_detailed_personalization_config()
+            elif choice == '6':
+                break
+            else:
+                print(_('invalid_choice'))
     
     def show_current_config(self):
         """显示当前配置状态"""
@@ -289,3 +328,208 @@ def check_and_prompt_api_key(pm: PersonalizationManager) -> Optional[str]:
     else:
         print(_('config_save_error'))
         return None
+
+
+class PersonalizationConfigManager:
+    """Additional personalization configuration methods for ConfigManager"""
+    
+    def __init__(self, config_manager):
+        self.cm = config_manager
+        self.pm = config_manager.pm
+    
+    def setup_basic_preferences(self):
+        """设置基本个人偏好"""
+        print(f"\n🎯 {_('basic_preferences_setup')}")
+        print("=" * 40)
+        
+        # 当前设置
+        current_env = self.pm.config.get('personal_context', {}).get('work_environment', '')
+        current_exp = self.pm.config.get('personal_context', {}).get('experience_level', 'intermediate')
+        
+        print(f"{_('current_work_env')}: {current_env or _('not_set')}")
+        print(f"{_('current_experience')}: {current_exp}")
+        print()
+        
+        # 设置工作环境
+        print(f"{_('choose_work_environment')}:")
+        print(f"1. {_('developer_programmer')}")
+        print(f"2. {_('system_administrator')}")
+        print(f"3. {_('student_learner')}")
+        print(f"4. {_('data_scientist')}")
+        print(f"5. {_('general_user')}")
+        print(f"6. {_('other')}")
+        print(f"7. {_('keep_current_setting')}")
+        
+        try:
+            choice = input(f"\n{_('enter_choice')}: ").strip()
+            env_map = {
+                '1': 'developer', '2': 'sysadmin', '3': 'student',
+                '4': 'data_scientist', '5': 'general', '6': 'other'
+            }
+            if choice in env_map:
+                self.pm.config.setdefault('personal_context', {})['work_environment'] = env_map[choice]
+                print(f"✅ {_('work_env_set_to')}: {env_map[choice]}")
+            elif choice != '7':
+                print(_('invalid_choice'))
+                return
+        except (EOFError, KeyboardInterrupt):
+            print(_('operation_cancelled'))
+            return
+        
+        # 设置经验水平
+        print(f"\n{_('choose_experience_level')}:")
+        print(f"1. {_('beginner_detailed')}")
+        print(f"2. {_('intermediate_balanced')}")
+        print(f"3. {_('expert_advanced')}")
+        print(f"4. {_('keep_current_setting')}")
+        
+        try:
+            choice = input(f"\n{_('enter_choice')}: ").strip()
+            exp_map = {'1': 'beginner', '2': 'intermediate', '3': 'expert'}
+            if choice in exp_map:
+                self.pm.config.setdefault('personal_context', {})['experience_level'] = exp_map[choice]
+                print(f"✅ {_('experience_set_to')}: {exp_map[choice]}")
+            elif choice != '4':
+                print(_('invalid_choice'))
+                return
+        except (EOFError, KeyboardInterrupt):
+            print(_('operation_cancelled'))
+            return
+        
+        # 保存配置
+        if self.pm.save_config():
+            print(f"✅ {_('basic_preferences_saved')}")
+        else:
+            print(f"❌ {_('save_config_failed')}")
+    
+    def setup_command_style(self):
+        """设置命令输出风格"""
+        print(f"\n🎨 {_('command_style_setup')}")
+        print("=" * 40)
+        
+        current_style = self.pm.config.get('user_preferences', {}).get('command_style', 'auto')
+        current_level = self.pm.config.get('user_preferences', {}).get('explanation_level', 'medium')
+        current_confirm = self.pm.config.get('user_preferences', {}).get('auto_confirm_safe', False)
+        
+        print(f"{_('current_command_style')}: {current_style}")
+        print(f"{_('current_explanation_level')}: {current_level}")
+        print(f"{_('auto_confirm_safe_commands')}: {_('yes') if current_confirm else _('no')}")
+        print()
+        
+        # 命令风格设置
+        print(f"{_('choose_command_style')}:")
+        print(f"1. {_('auto_intelligent')}")
+        print(f"2. {_('verbose_detailed')}")
+        print(f"3. {_('concise_simple')}")
+        print(f"4. {_('safe_priority')}")
+        print(f"5. {_('keep_current_setting')}")
+        
+        try:
+            choice = input(f"\n{_('enter_choice')}: ").strip()
+            style_map = {'1': 'auto', '2': 'verbose', '3': 'concise', '4': 'safe'}
+            if choice in style_map:
+                self.pm.config.setdefault('user_preferences', {})['command_style'] = style_map[choice]
+                print(f"✅ {_('command_style_set_to')}: {style_map[choice]}")
+            elif choice != '5':
+                print(_('invalid_choice'))
+                return
+        except (EOFError, KeyboardInterrupt):
+            print(_('operation_cancelled'))
+            return
+        
+        # 说明详细程度设置
+        print(f"\n{_('choose_explanation_level')}:")
+        print(f"1. {_('brief_minimal')}")
+        print(f"2. {_('medium_balanced')}")
+        print(f"3. {_('detailed_complete')}")
+        print(f"4. {_('keep_current_setting')}")
+        
+        try:
+            choice = input(f"\n{_('enter_choice')}: ").strip()
+            level_map = {'1': 'brief', '2': 'medium', '3': 'detailed'}
+            if choice in level_map:
+                self.pm.config.setdefault('user_preferences', {})['explanation_level'] = level_map[choice]
+                print(f"✅ {_('explanation_level_set_to')}: {level_map[choice]}")
+            elif choice != '4':
+                print(_('invalid_choice'))
+                return
+        except (EOFError, KeyboardInterrupt):
+            print(_('operation_cancelled'))
+            return
+        
+        # 自动确认设置
+        print(f"\n{_('auto_confirm_setting')}:")
+        print(f"1. {_('yes_auto_execute')}")
+        print(f"2. {_('no_always_ask')}")
+        print(f"3. {_('keep_current_setting')}")
+        
+        try:
+            choice = input(f"\n{_('enter_choice')}: ").strip()
+            if choice == '1':
+                self.pm.config.setdefault('user_preferences', {})['auto_confirm_safe'] = True
+                print(f"✅ {_('auto_confirm_enabled')}")
+            elif choice == '2':
+                self.pm.config.setdefault('user_preferences', {})['auto_confirm_safe'] = False
+                print(f"✅ {_('auto_confirm_disabled')}")
+            elif choice != '3':
+                print(_('invalid_choice'))
+                return
+        except (EOFError, KeyboardInterrupt):
+            print(_('operation_cancelled'))
+            return
+        
+        # 保存配置
+        if self.pm.save_config():
+            print(f"✅ {_('command_style_settings_saved')}")
+        else:
+            print(f"❌ {_('save_config_failed')}")
+    
+    def show_detailed_personalization_config(self):
+        """显示详细的个性化配置"""
+        print(f"\n📋 {_('detailed_personalization_config')}")
+        print("=" * 50)
+        
+        # 基本信息
+        personal_context = self.pm.config.get('personal_context', {})
+        user_prefs = self.pm.config.get('user_preferences', {})
+        custom_prompts = self.pm.config.get('custom_prompts', {})
+        history = self.pm.config.get('command_history', {})
+        
+        print(f"🎯 {_('personal_background')}:")
+        print(f"  {_('current_work_env')}: {personal_context.get('work_environment', _('not_set'))}")
+        print(f"  {_('current_experience')}: {personal_context.get('experience_level', 'intermediate')}")
+        common_tasks = personal_context.get('common_tasks', [])
+        if common_tasks:
+            print(f"  {_('common_tasks')}: {', '.join(common_tasks)}")
+        avoid_commands = personal_context.get('avoid_commands', [])
+        if avoid_commands:
+            print(f"  {_('avoid_commands')}: {', '.join(avoid_commands)}")
+        
+        print(f"\n🎨 {_('user_preferences')}:")
+        print(f"  {_('current_command_style')}: {user_prefs.get('command_style', 'auto')}")
+        print(f"  {_('current_explanation_level')}: {user_prefs.get('explanation_level', 'medium')}")
+        print(f"  {_('auto_confirm_safe_commands')}: {_('yes') if user_prefs.get('auto_confirm_safe', False) else _('no')}")
+        print(f"  {_('preferred_language')}: {user_prefs.get('preferred_language', 'auto')}")
+        print(f"  {_('preferred_shell')}: {user_prefs.get('preferred_shell', 'auto')}")
+        
+        print(f"\n📝 {_('custom_prompts')}:")
+        prompt_additions = custom_prompts.get('system_prompt_additions', [])
+        if prompt_additions:
+            for i, prompt in enumerate(prompt_additions, 1):
+                print(f"  {i}. {prompt}")
+        else:
+            print(f"  {_('no_custom_prompts_set')}")
+        
+        print(f"\n📊 {_('command_history')}:")
+        history_status = _('history_enabled') if history.get('enabled', True) else _('history_disabled')
+        print(f"  {_('command_history')}: {history_status}")
+        print(f"  {_('max_entries')}: {history.get('max_entries', 100)}")
+        recent_count = len(history.get('recent_commands', []))
+        print(f"  {_('current_entries')}: {recent_count}")
+        
+        print(f"\n📁 {_('config_file')}: {self.pm.config_file}")
+        
+        try:
+            input(f"\n{_('press_enter_continue')}")
+        except EOFError:
+            pass

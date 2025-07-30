@@ -433,18 +433,52 @@ def process_request(query: str) -> bool:
         if not command:
             return False
             
+        # Display generated command
+        print(f"\n{_('generated_command')}: {command}")
+        
         # Analyze and display command
-        print(analyze_command(command))
+        meaning = analyze_command(command)
+        print(f"{_('command_meaning')}: {meaning}")
         
         # Check safety
         is_safe, warning = check_command_safety(command)
-        if not is_safe:
-            print(f"{_('safety_warning')}: {warning}")
-            return False
-            
-        # Execute command
-        return execute_command(command)
+        print(f"{_('safety_check')}: {warning}")
         
+        if not is_safe:
+            print(_("dangerous_command_warning"))
+            response = input(_("confirm_dangerous_command"))
+            if response.upper() != "YES":
+                print(_("user_cancelled"))
+                return False
+        
+        # Check if auto-confirm is enabled for safe commands
+        auto_confirm_safe = pm.config.get('user_preferences', {}).get('auto_confirm_safe', False)
+        
+        if is_safe and auto_confirm_safe:
+            print(f"\n{_('auto_executing_safe_command')}")
+        else:
+            # Ask for execution confirmation
+            print()
+            response = input(_("confirm_execution")).lower().strip()
+            
+            if response not in ['y', 'yes', '是', '确定']:
+                print(_("user_cancelled"))
+                return False
+        
+        # Execute command
+        print()
+        success = execute_command(command)
+        
+        if success:
+            print(f"\n{_('task_completed')}")
+        else:
+            print(f"\n{_('task_failed')}")
+            
+        return success
+        
+    except KeyboardInterrupt:
+        print(f"\n{_('user_interrupted')}")
+        return False
     except Exception as e:
         print(f"{_('error')}: {str(e)}")
         return False
