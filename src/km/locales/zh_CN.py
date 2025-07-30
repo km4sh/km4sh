@@ -221,6 +221,8 @@ MESSAGES = {
     # API配置相关消息
     "using_api": "使用 {provider} API",
     "response_time": "响应时间: {time:.2f}s",
+    "provider_deepseek": "DeepSeek",
+    "provider_volcengine": "火山引擎/豆包",
     "config_command_help": "配置管理",
     "api_provider_config": "API提供商配置",
     "current_provider": "当前提供商",
@@ -391,4 +393,45 @@ MESSAGES = {
     
     # Command style auto option
     "command_style_auto": "Auto (自动) - 智能选择最合适的命令格式",
+    
+    # Command retry and error fix messages
+    "command_error_detected": "检测到命令执行错误",
+    "offer_retry_with_fix": "是否需要基于错误信息重新生成修复后的命令？",
+    "retry_command_question": "重新生成修复后的命令",
+    "analyzing_error_and_fixing": "正在分析错误并生成修复方案...",
+    "failed_to_initialize_client": "无法初始化客户端",
+    "failed_to_generate_fix": "无法生成修复方案",
+    "suggested_fix": "建议的修复命令",
+    "execute_fixed_command": "执行修复后的命令",
+    "retry_failed": "重试失败",
+    
+    # System prompt templates
+    "system_prompt_intro_zh": "你是一个跨平台shell命令专家。用户会给你中文指令，你需要输出对应的shell命令。",
+    "system_info_label": "系统信息：",
+    "requirements_label": "要求：",
+    "requirement_1": "只输出一行完整的shell命令",
+    "requirement_2": "如果需要多个命令，用适当的连接符连接（Windows用 & 或 &&，Unix用 &&）",
+    "requirement_3": "不要添加任何解释、注释或额外文本",
+    "requirement_4": "根据当前操作系统生成对应的命令：",
+    "requirement_4_windows_cmd": "Windows CMD: 使用 dir, del, copy, move 等命令",
+    "requirement_4_windows_ps": "Windows PowerShell: 使用 Get-ChildItem, Remove-Item, Copy-Item 等命令",
+    "requirement_4_unix": "Linux/macOS: 使用 ls, rm, cp, mv 等命令",
+    "requirement_5": "如果指令模糊，选择最安全的命令",
+    "requirement_6": "只输出命令，不要其他内容",
+    "example_label": "例子：",
+    "example_input": "输入：列出当前目录所有图片文件",
+    "example_output_cmd": "Windows CMD输出：dir *.jpg *.jpeg *.png *.gif *.bmp",
+    "example_output_ps": "Windows PS输出：Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp",
+    "example_output_unix": "Linux/macOS输出：find . -maxdepth 1 -type f \\( -iname \"*.jpg\" -o -iname \"*.jpeg\" -o -iname \"*.png\" -o -iname \"*.gif\" -o -iname \"*.bmp\" \\)",
+    
+    # Error fix instruction templates
+    "fix_intro": "刚才执行的命令出现了错误，请根据错误信息修复这个命令：",
+    "original_command_label": "原始命令:",
+    "error_info_label": "错误信息:",
+    "fix_requirements_label": "请生成一个修复后的命令，要求：",
+    "fix_req_1": "分析错误原因（参数错误、语法错误等）",
+    "fix_req_2": "只输出修复后的命令，不要解释",
+    "fix_req_3": "确保命令在当前系统环境下可以正确执行",
+    "fix_req_4": "如果是参数错误，使用正确的参数格式",
+    "fix_req_5": "如果是命令不存在，提供替代命令",
 }
