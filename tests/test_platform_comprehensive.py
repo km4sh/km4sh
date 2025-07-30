@@ -43,24 +43,24 @@ class TestShellPlatform:
     
     def test_adapt_command_unix(self):
         """Test command adaptation for Unix systems"""
-        with patch.object(ShellPlatform, 'is_windows', False):
+        with patch('platform.system', return_value='Linux'):
             platform = ShellPlatform()
             result = platform.adapt_command("ls -la")
             assert result == "ls -la"  # No adaptation needed
     
-    @patch.object(ShellPlatform, 'is_windows', True)
     def test_adapt_command_windows_ls(self):
         """Test ls command adaptation for Windows"""
-        platform = ShellPlatform()
-        result = platform.adapt_command("ls -la")
-        assert "dir" in result.lower()
+        with patch('platform.system', return_value='Windows'):
+            platform = ShellPlatform()
+            result = platform.adapt_command("ls -la")
+            assert "dir" in result.lower()
     
-    @patch.object(ShellPlatform, 'is_windows', True) 
     def test_adapt_command_windows_cat(self):
         """Test cat command adaptation for Windows"""
-        platform = ShellPlatform()
-        result = platform.adapt_command("cat file.txt")
-        assert "type" in result.lower()
+        with patch('platform.system', return_value='Windows'):
+            platform = ShellPlatform()
+            result = platform.adapt_command("cat file.txt")
+            assert "type" in result.lower()
     
     def test_get_dangerous_patterns(self):
         """Test dangerous pattern detection"""

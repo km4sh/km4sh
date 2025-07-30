@@ -309,3 +309,56 @@ def execute_command(command: str) -> bool:
     except Exception as e:
         print(_("error") + ": " + _("execution_error") + f": {e}")
         return False
+
+
+def process_request(query: str) -> bool:
+    """
+    Process a natural language request and execute the corresponding command.
+    
+    Args:
+        query: Natural language instruction
+        
+    Returns:
+        True if successful, False otherwise
+    """
+    from .i18n import get_current_locale, _
+    from .personalization import PersonalizationManager
+    
+    try:
+        # Get current locale
+        locale = get_current_locale()
+        
+        # Initialize client
+        client = init_client()
+        if not client:
+            return False
+            
+        # Initialize personalization manager
+        pm = PersonalizationManager()
+        
+        # Query for command
+        result = query_deepseek(client, query, locale, pm)
+        if not result:
+            return False
+            
+        # Extract command from result
+        command = result.get('command', '')
+        if not command:
+            print(_("no_valid_command"))
+            return False
+            
+        # Analyze and display command
+        print(analyze_command(command))
+        
+        # Check safety
+        is_safe, warning = check_command_safety(command)
+        if not is_safe:
+            print(f"{_('safety_warning')}: {warning}")
+            return False
+            
+        # Execute command
+        return execute_command(command)
+        
+    except Exception as e:
+        print(f"{_('error')}: {str(e)}")
+        return False

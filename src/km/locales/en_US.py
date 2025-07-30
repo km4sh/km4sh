@@ -43,6 +43,25 @@ MESSAGES = {
     "no_valid_command": "Failed to get valid command",
     "execution_error": "Execution error",
     
+    # CLI help and version
+    "km_help": """km4sh - Cross-platform natural language to shell command tool
+
+Usage:
+    km <natural language description>
+    km --help | -h        Show this help message
+    km --version | -v     Show version information
+
+Examples:
+    km list all files in current directory
+    km find all Python files larger than 1MB
+    km compress folder documents to backup.zip
+    km show system information
+
+For more information, visit: https://github.com/km4sh/km4sh""",
+    
+    "operation_cancelled": "⚠️  Operation cancelled by user",
+    "unexpected_error": "❌ Unexpected error: {error}",
+    
     # Network/Proxy errors
     "proxy_config_error": "Network proxy configuration issue",
     "proxy_solution_1": "🔧 Solution 1: Install proxy support: pip install httpx[socks] socksio",

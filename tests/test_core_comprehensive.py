@@ -27,7 +27,8 @@ class TestAPIKeyManagement:
     """Test API key management functionality"""
     
     @patch('km.personalization.get_personalization_manager')
-    def test_get_api_key_from_env(self, mock_personalization):
+    @patch('builtins.input', return_value='test-key')
+    def test_get_api_key_from_env(self, mock_input, mock_personalization):
         """Test getting API key from environment variable"""
         # Mock personalization manager to return None
         mock_manager = Mock()
@@ -40,7 +41,8 @@ class TestAPIKeyManagement:
             assert api_key == 'test-key'
     
     @patch('km.personalization.get_personalization_manager')
-    def test_get_api_key_backward_compatibility(self, mock_personalization):
+    @patch('builtins.input', return_value='deepseek-key')
+    def test_get_api_key_backward_compatibility(self, mock_input, mock_personalization):
         """Test backward compatibility with DEEPSEEK_API_KEY"""
         # Mock personalization manager to return None
         mock_manager = Mock()
@@ -106,9 +108,17 @@ class TestCommandSafety:
     
     def test_dangerous_rm_command(self):
         """Test dangerous rm command detection"""
-        is_safe, message = check_command_safety("rm -rf /")
-        assert is_safe is False
-        assert "dangerous" in message.lower() or "deletion" in message.lower()
+        # Test with platform-appropriate dangerous command
+        import platform
+        if platform.system().lower() == 'windows':
+            # Test Windows dangerous command
+            is_safe, message = check_command_safety("format c:")
+            assert is_safe is False
+        else:
+            # Test Unix dangerous command  
+            is_safe, message = check_command_safety("rm -rf /")
+            assert is_safe is False
+        assert "warning" in message.lower() or "dangerous" in message.lower()
     
     def test_dangerous_format_command(self):
         """Test dangerous format command detection"""

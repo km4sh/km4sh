@@ -41,7 +41,26 @@ MESSAGES = {
     "api_request_failed": "API请求失败",
     "api_response_error": "API响应异常",
     "no_valid_command": "未能获取到有效命令",
-    "execution_error": "执行出错",
+        "execution_error": "执行错误",
+    
+    # CLI帮助和版本信息
+    "km_help": """km4sh - 跨平台自然语言转命令行工具
+
+用法：
+    km <自然语言描述>
+    km --help | -h        显示此帮助信息
+    km --version | -v     显示版本信息
+
+示例：
+    km 列出当前目录下的所有文件
+    km 找出所有大于1MB的Python文件
+    km 将documents文件夹压缩为backup.zip
+    km 显示系统信息
+
+更多信息请访问：https://github.com/km4sh/km4sh""",
+    
+    "operation_cancelled": "⚠️  用户取消操作",
+    "unexpected_error": "❌ 意外错误：{error}",
     
     # Network/Proxy errors
     "proxy_config_error": "网络代理配置问题",
