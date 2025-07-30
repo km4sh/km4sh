@@ -329,14 +329,6 @@ MESSAGES = {
     "max_entries": "最大条目数",
     "current_entries": "当前条目数",
     "config_file": "配置文件",
-    "current_work_env": "工作环境",
-    "current_experience": "经验水平",
-    "not_set": "未设置",
-    "current_command_style": "命令风格",
-    "current_explanation_level": "说明详细程度",
-    "auto_confirm_safe_commands": "自动确认安全命令",
-    "yes": "是",
-    "no": "否",
     
     # Execution confirmation messages
     "auto_executing_safe_command": "🚀 检测到安全命令，自动执行中...",
