@@ -17,7 +17,7 @@ from .i18n import _
 from .platform import get_platform
 
 # Configuration
-DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+API_KEY = os.getenv("API_KEY") or os.getenv("DEEPSEEK_API_KEY")  # Backward compatibility
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 
 def get_system_prompt(locale: str = "zh_CN") -> str:
@@ -89,14 +89,53 @@ Linux/macOS Output: find . -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.j
     
     return base_prompt
 
-def init_client() -> Optional[OpenAI]:
+def check_and_get_api_key() -> Optional[str]:
+    """Check for API key and prompt user if not found"""
+    # First check environment variables
+    api_key = API_KEY
+    if api_key:
+        return api_key
+    
+    # If not found, check personalization config
+    try:
+        from .personalization import get_personalization_manager
+        personalization_manager = get_personalization_manager()
+        stored_key = personalization_manager.get_api_key()
+        if stored_key:
+            return stored_key
+    except ImportError:
+        pass
+    
+    # If still not found, prompt user for first-time setup
+    print(_("api_key_required"))
+    api_key = input(_("api_key_prompt")).strip()
+    
+    if not api_key:
+        return None
+    
+    # Save to personalization config
+    try:
+        from .personalization import get_personalization_manager
+        personalization_manager = get_personalization_manager()
+        if personalization_manager.save_api_key(api_key):
+            print(_("api_key_saved"))
+        else:
+            print(_("api_key_save_failed"))
+    except ImportError:
+        print(_("api_key_save_failed"))
+    
+    return api_key
+
+def init_client():
     """Initialize OpenAI client with proxy-aware configuration"""
     if OpenAI is None:
         print(_("error") + ": " + _("missing_openai"))
         print(_("install_openai"))
         return None
     
-    if not DEEPSEEK_API_KEY:
+    # Get API key with user prompt if needed
+    api_key = check_and_get_api_key()
+    if not api_key:
         print(_("error") + ": " + _("missing_api_key"))
         print(_("api_key_instruction"))
         return None
@@ -125,7 +164,7 @@ def init_client() -> Optional[OpenAI]:
     
     try:
         client = OpenAI(
-            api_key=DEEPSEEK_API_KEY,
+            api_key=api_key,
             base_url=DEEPSEEK_BASE_URL
         )
         return client
@@ -141,7 +180,7 @@ def init_client() -> Optional[OpenAI]:
             print(_("error") + ": " + _("client_init_failed") + f": {e}")
         return None
 
-def query_deepseek(client: OpenAI, user_instruction: str, locale: str = "zh_CN", personalization_manager=None) -> Optional[str]:
+def query_deepseek(client, user_instruction: str, locale: str = "zh_CN", personalization_manager=None):
     """Query DeepSeek API for command"""
     print(_("searching"))
     

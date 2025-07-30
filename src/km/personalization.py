@@ -72,8 +72,26 @@ class PersonalizationManager:
         try:
             with open(self.config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=2, ensure_ascii=False)
+            return True
         except IOError:
             print(_("config_save_error"))
+            return False
+    
+    def get_api_key(self) -> Optional[str]:
+        """Get stored API key"""
+        return self.config.get('api_key')
+    
+    def save_api_key(self, api_key: str) -> bool:
+        """Save API key to configuration"""
+        self.config['api_key'] = api_key
+        return self.save_config()
+        
+    def remove_api_key(self) -> bool:
+        """Remove stored API key"""
+        if 'api_key' in self.config:
+            del self.config['api_key']
+            return self.save_config()
+        return True
     
     def _merge_configs(self, default: Dict, user: Dict) -> Dict:
         """Merge user config with default config"""

@@ -35,8 +35,8 @@ MESSAGES = {
     "error": "❌ 错误",
     "missing_openai": "请先安装 openai 库",
     "install_openai": "🔧 运行: pip install openai>=1.0.0",
-    "missing_api_key": "请设置 DEEPSEEK_API_KEY 环境变量",
-    "api_key_instruction": "🔧 在 ~/.zshrc 中添加: export DEEPSEEK_API_KEY='your-api-key'",
+    "missing_api_key": "请设置 API_KEY 环境变量",
+    "api_key_instruction": "🔧 在 ~/.zshrc 中添加: export API_KEY='your-api-key'",
     "client_init_failed": "初始化客户端失败",
     "api_request_failed": "API请求失败",
     "api_response_error": "API响应异常",
@@ -153,6 +153,17 @@ MESSAGES = {
     "proxy_settings_maintained": "保持当前代理设置",
     "proxy_auto_detection": "🔍 自动检测最佳网络配置",
     "network_recommendation": "网络建议",
+    
+    # Confirmation messages
+    "dangerous_command_warning": "⚠️  检测到潜在危险命令，建议手动检查后执行",
+    "confirm_dangerous_command": "🤔 仍要执行吗? (输入 'YES' 确认):",
+    "confirm_execution": "❓ 是否执行此命令? (y/N):",
+    
+    # API Key management
+    "api_key_prompt": "🔑 请输入您的API密钥:",
+    "api_key_saved": "✅ API密钥已保存到配置文件",
+    "api_key_save_failed": "❌ API密钥保存失败",
+    "api_key_required": "首次运行需要配置API密钥",
     
     # Personalization messages
     "config_load_error": "❌ 配置文件加载失败，使用默认设置",

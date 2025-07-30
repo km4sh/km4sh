@@ -209,9 +209,6 @@ class ShellPlatform:
             # Archive operations
             r'^tar\s+-czf\s+': 'powershell Compress-Archive -Path . -DestinationPath ',
             r'^tar\s+-xzf\s+': 'powershell Expand-Archive -Path ',
-            
-            # Path separators
-            r'/': '\\',  # Convert forward slashes to backslashes
         }
         
         # Apply adaptations
@@ -219,6 +216,9 @@ class ShellPlatform:
         for pattern, replacement in adaptations.items():
             import re
             adapted_command = re.sub(pattern, replacement, adapted_command)
+        
+        # Convert forward slashes to backslashes (do this separately to avoid regex issues)
+        adapted_command = adapted_command.replace('/', '\\')
         
         return adapted_command
     
@@ -237,17 +237,25 @@ class ShellPlatform:
         adapted_command = self.adapt_command(command)
         shell_cmd, shell_kwargs = self.get_safe_execution_method()
         
-        if self.is_windows and not capture_output:
-            # For Windows, we might want to use shell=True for better compatibility
-            return subprocess.run(
-                adapted_command,
-                shell=True,
-                capture_output=capture_output,
-                text=True,
-                **shell_kwargs
-            )
+        if self.is_windows:
+            # For Windows, use the detected shell method
+            if self.shell_type == 'powershell':
+                return subprocess.run(
+                    shell_cmd + [adapted_command],
+                    capture_output=capture_output,
+                    text=True,
+                    **shell_kwargs
+                )
+            else:
+                # For CMD, use shell=True
+                return subprocess.run(
+                    adapted_command,
+                    shell=True,
+                    capture_output=capture_output,
+                    text=True
+                )
         else:
-            # For Unix-like systems or when capturing output
+            # For Unix-like systems, use shell command array
             return subprocess.run(
                 shell_cmd + [adapted_command],
                 capture_output=capture_output,
@@ -255,7 +263,7 @@ class ShellPlatform:
                 **shell_kwargs
             )
     
-    def get_dangerous_patterns(self) -> Dict[str, List[str]]:
+    def get_dangerous_patterns(self) -> List[str]:
         """Get dangerous command patterns for current platform"""
         patterns = {
             'windows': [

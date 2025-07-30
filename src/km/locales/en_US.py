@@ -35,8 +35,8 @@ MESSAGES = {
     "error": "❌ Error",
     "missing_openai": "Please install openai library first",
     "install_openai": "🔧 Run: pip install openai>=1.0.0",
-    "missing_api_key": "Please set DEEPSEEK_API_KEY environment variable",
-    "api_key_instruction": "🔧 Add to ~/.zshrc: export DEEPSEEK_API_KEY='your-api-key'",
+    "missing_api_key": "Please set API_KEY environment variable",
+    "api_key_instruction": "🔧 Add to ~/.zshrc: export API_KEY='your-api-key'",
     "client_init_failed": "Failed to initialize client",
     "api_request_failed": "API request failed",
     "api_response_error": "API response error",
@@ -153,6 +153,17 @@ MESSAGES = {
     "proxy_settings_maintained": "Current proxy settings maintained",
     "proxy_auto_detection": "🔍 Auto-detecting optimal network configuration",
     "network_recommendation": "Network recommendation",
+    
+    # Confirmation messages
+    "dangerous_command_warning": "⚠️  Potentially dangerous command detected, please check manually before execution",
+    "confirm_dangerous_command": "🤔 Still want to execute? (Type 'YES' to confirm):",
+    "confirm_execution": "❓ Execute this command? (y/N):",
+    
+    # API Key management
+    "api_key_prompt": "🔑 Please enter your API key:",
+    "api_key_saved": "✅ API key saved to configuration file",
+    "api_key_save_failed": "❌ Failed to save API key",
+    "api_key_required": "API key configuration required for first run",
     
     # Personalization messages
     "config_load_error": "❌ Failed to load config file, using defaults",

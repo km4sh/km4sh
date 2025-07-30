@@ -2,12 +2,3 @@ openai>=1.0.0
 requests>=2.28.0
 httpx[socks]
 socksio
-
-# Development dependencies (optional)
-# pytest>=7.0.0
-# pytest-cov>=4.0.0
-# pytest-timeout>=2.1.0
-# black>=22.0.0
-# isort>=5.10.0
-# flake8>=4.0.0
-# mypy>=0.991

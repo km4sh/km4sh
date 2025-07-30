@@ -48,10 +48,9 @@ else
     echo "⚠️  mypy not available, skipping type checking"
 fi
 
-echo "🧪 Running quick tests..."
+echo "🧪 Running comprehensive tests..."
 if command -v python &> /dev/null; then
-    python -m py_compile km.py
-    python -c "import sys; sys.path.insert(0, 'src'); import km" 2>/dev/null && echo "✅ Import test passed" || echo "⚠️  Import test failed"
+    python run_tests.py
 else
     echo "⚠️  Python not available for testing"
 fi
