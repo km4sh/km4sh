@@ -232,7 +232,13 @@ class PersonalizationManager:
         
         # Combine base prompt with personalization
         if additions:
-            personalization_section = "\n\n🎯 " + _('user_personalization_settings') + ":\n" + '\n'.join(f"- {addition}" for addition in additions)
+            # Use emoji-free version in CI environment
+            if os.getenv('CI') or os.getenv('GITHUB_ACTIONS'):
+                icon = ""
+            else:
+                icon = "🎯 "
+            
+            personalization_section = "\n\n" + icon + _('user_personalization_settings') + ":\n" + '\n'.join(f"- {addition}" for addition in additions)
             personalization_notice = "\n\n" + _('personalization_notice')
             
             return base_prompt + personalization_section + personalization_notice

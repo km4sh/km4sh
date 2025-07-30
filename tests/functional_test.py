@@ -18,7 +18,7 @@ def test_help_command():
     assert result.returncode == 0
     assert 'km4sh' in result.stdout
     assert 'Usage:' in result.stdout
-    print("✅ Help command test passed")
+    print("Help command test passed")
 
 def test_version_command():
     """Test that version command works"""
@@ -27,7 +27,7 @@ def test_version_command():
     assert result.returncode == 0
     assert 'km4sh' in result.stdout
     assert 'v' in result.stdout.lower()
-    print("✅ Version command test passed")
+    print("Version command test passed")
 
 def test_config_command():
     """Test that config command works (should show no API key in CI)"""
@@ -38,7 +38,7 @@ def test_config_command():
                            input='\n')  # Send empty input to avoid hanging
     # Don't assert returncode since it might fail due to no API key
     # Just check it doesn't crash completely
-    print("✅ Config command test passed (no crash)")
+    print("Config command test passed (no crash)")
 
 def test_basic_functionality():
     """Test basic functionality without API calls"""
@@ -61,11 +61,11 @@ def test_basic_functionality():
     platform = get_platform()
     assert platform is not None
     
-    print("✅ Basic functionality test passed")
+    print("Basic functionality test passed")
 
 def main():
     """Run all functional tests"""
-    print("🧪 Running functional tests...")
+    print("Running functional tests...")
     
     tests = [
         test_help_command,
@@ -82,16 +82,16 @@ def main():
             test()  # Just call the test, don't check return value
             passed += 1
         except Exception as e:
-            print(f"❌ Test {test.__name__} failed: {e}")
+            print(f"Test {test.__name__} failed: {e}")
             failed += 1
     
-    print(f"\n📊 Test Results: {passed} passed, {failed} failed")
+    print(f"\nTest Results: {passed} passed, {failed} failed")
     
     if failed == 0:
-        print("🎉 All functional tests passed!")
+        print("All functional tests passed!")
         return 0
     else:
-        print("❌ Some functional tests failed")
+        print("Some functional tests failed")
         return 1
 
 if __name__ == "__main__":

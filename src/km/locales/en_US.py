@@ -199,6 +199,7 @@ For more information, visit: https://github.com/km4sh/km4sh""",
     "personalization_setup_complete": "✅ Personalization setup complete!",
     "config_location": "Config file location",
     "personalized_prompt_applied": "🎯 Personalized prompt applied",
+    "personalized_prompt_applied_no_emoji": "Personalized prompt applied",
     
     # Custom prompts messages
     "custom_prompt_question": "Custom Prompt Setup",

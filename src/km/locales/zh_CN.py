@@ -199,6 +199,7 @@ MESSAGES = {
     "personalization_setup_complete": "✅ 个性化设置完成！",
     "config_location": "配置文件位置",
     "personalized_prompt_applied": "🎯 已应用个性化提示",
+    "personalized_prompt_applied_no_emoji": "已应用个性化提示",
     
     # Custom prompts messages
     "custom_prompt_question": "自定义提示符设置",

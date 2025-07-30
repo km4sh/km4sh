@@ -103,7 +103,11 @@ def get_system_prompt(locale: str = "zh_CN") -> str:
     # Apply personalization if available
     if personalization_manager:
         base_prompt = personalization_manager.get_personalized_system_prompt(base_prompt, locale)
-        print(_("personalized_prompt_applied"))
+        # Use emoji-free version in CI environment
+        if os.getenv('CI') or os.getenv('GITHUB_ACTIONS'):
+            print(_("personalized_prompt_applied_no_emoji"))
+        else:
+            print(_("personalized_prompt_applied"))
     
     return base_prompt
 
