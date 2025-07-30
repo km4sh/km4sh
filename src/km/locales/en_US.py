@@ -43,6 +43,26 @@ MESSAGES = {
     "no_valid_command": "Failed to get valid command",
     "execution_error": "Execution error",
     
+    # CLI help and version
+    "km_help": """km4sh - Cross-platform natural language to shell command tool
+
+Usage:
+    km <natural language description>
+    km --help | -h        Show this help message
+    km --version | -v     Show version information
+    km --config | -c      Open configuration management menu
+
+Examples:
+    km list all files in current directory
+    km find all Python files larger than 1MB
+    km compress folder documents to backup.zip
+    km show system information
+
+For more information, visit: https://github.com/km4sh/km4sh""",
+    
+    "operation_cancelled": "⚠️  Operation cancelled by user",
+    "unexpected_error": "❌ Unexpected error: {error}",
+    
     # Network/Proxy errors
     "proxy_config_error": "Network proxy configuration issue",
     "proxy_solution_1": "🔧 Solution 1: Install proxy support: pip install httpx[socks] socksio",
@@ -164,6 +184,8 @@ MESSAGES = {
     "api_key_saved": "✅ API key saved to configuration file",
     "api_key_save_failed": "❌ Failed to save API key",
     "api_key_required": "API key configuration required for first run",
+    "deepseek_api_setup": "💡 Using DeepSeek API - Get your API key at https://platform.deepseek.com",
+    "volcengine_api_setup": "💡 Using Volcengine API - Get your ARK_API_KEY from Volcengine console",
     
     # Personalization messages
     "config_load_error": "❌ Failed to load config file, using defaults",
@@ -195,4 +217,221 @@ MESSAGES = {
     "operation_cancelled": "Operation cancelled",
     "current_custom_prompts": "Current custom prompts",
     "invalid_choice": "Invalid choice",
+    
+    # API configuration messages
+    "using_api": "using {provider} API",
+    "response_time": "response time: {time:.2f}s",
+    "provider_deepseek": "DeepSeek", 
+    "provider_volcengine": "Volcengine/Doubao",
+    "config_command_help": "Configuration management",
+    "api_provider_config": "API provider configuration",
+    "current_provider": "Current provider",
+    "provider_status": "Provider status",
+    "api_key_status": "API key status",
+    "configured": "Configured",
+    "not_configured": "Not configured",
+    "set_as_current": "Set as current",
+    "enter_api_key": "Enter API key",
+    "api_key_prompt": "API key (stored locally, safe to enter)",
+    "api_key_saved": "✅ API key saved",
+    "api_key_removed": "✅ API key removed",
+    "provider_changed": "✅ Provider switched to",
+    "invalid_provider": "❌ Invalid provider",
+    "api_key_empty": "❌ API key cannot be empty",
+    "config_menu_title": "🔧 km4sh Configuration Menu",
+    "config_options": [
+        "API provider settings",
+        "Personalization settings",
+        "View current configuration",
+        "Test API connection",
+        "Exit"
+    ],
+    "test_api_connection": "Test API connection",
+    "api_test_success": "✅ API connection test successful",
+    "api_test_failed": "❌ API connection test failed",
+    "no_api_key_configured": "❌ No API key configured for current provider",
+    "api_provider_menu": "Select API provider",
+    "available_providers": [
+        "DeepSeek (deepseek-chat)",
+        "Volcengine/Doubao (doubao-seed-1-6-flash)",
+        "Back to main menu"
+    ],
+    "provider_deepseek": "DeepSeek",
+    "provider_volcengine": "Volcengine",
+    "current_config_title": "📋 Current Configuration Status",
+    "base_url": "API URL",
+    "model_name": "Model Name",
+    "personalization_menu": "Personalization settings menu",
+    "provider_options": "Options",
+    "set_update_api_key": "Set/Update API Key",
+    "delete_api_key": "Delete API Key",
+    "set_as_current_provider": "Set as current provider",
+    "test_connection": "Test connection",
+    "back_to_menu": "Back",
+    "confirm_delete_api_key": "Confirm delete API key for {provider}? (y/N)",
+    "press_enter_continue": "Press Enter to continue...",
+    "feature_coming_soon": "This feature will be implemented in future versions...",
+    "no_api_key_detected": "No API key configured. Please select an API provider and enter your key:",
+    "deepseek_recommended": "DeepSeek (Recommended)",
+    "volcengine_doubao": "Volcengine/Doubao",
+    "enter_provider_api_key": "Enter API key for {provider}:",
+    "basic_preferences_setup": "Basic Personal Preferences Setup",
+    "current_work_env": "Current work environment",
+    "current_experience": "Current experience level",
+    "not_set": "Not set",
+    "choose_work_environment": "Choose work environment",
+    "developer_programmer": "Developer/Programmer",
+    "system_administrator": "System Administrator",
+    "student_learner": "Student/Learner",
+    "data_scientist": "Data Scientist",
+    "general_user": "General User",
+    "other": "Other",
+    "keep_current_setting": "Keep current setting",
+    "work_env_set_to": "Work environment set to",
+    "choose_experience_level": "Choose experience level",
+    "beginner_detailed": "Beginner - detailed explanations and safety tips",
+    "intermediate_balanced": "Intermediate - balanced detail level",
+    "expert_advanced": "Expert - advanced commands and concise output",
+    "experience_set_to": "Experience level set to",
+    "basic_preferences_saved": "Basic preferences saved",
+    "save_config_failed": "Failed to save configuration",
+    "command_style_setup": "Command Output Style Setup",
+    "current_command_style": "Current command style",
+    "current_explanation_level": "Current explanation level",
+    "auto_confirm_safe_commands": "Auto-confirm safe commands",
+    "yes": "Yes",
+    "no": "No",
+    "choose_command_style": "Choose command style",
+    "auto_intelligent": "Auto - intelligently choose the most appropriate command format",
+    "verbose_detailed": "Verbose - detailed commands with full parameter explanations",
+    "concise_simple": "Concise - use simplest command forms",
+    "safe_priority": "Safe - prioritize safest commands",
+    "command_style_set_to": "Command style set to",
+    "choose_explanation_level": "Choose explanation level",
+    "brief_minimal": "Brief - minimal explanation information",
+    "medium_balanced": "Medium - balanced explanation information",
+    "detailed_complete": "Detailed - complete explanations and descriptions",
+    "explanation_level_set_to": "Explanation level set to",
+    "auto_confirm_setting": "Auto-confirm safe commands (skip confirmation prompts)",
+    "yes_auto_execute": "Yes - automatically execute commands deemed safe",
+    "no_always_ask": "No - always ask for confirmation",
+    "auto_confirm_enabled": "Auto-confirm for safe commands enabled",
+    "auto_confirm_disabled": "Auto-confirm disabled, will always ask",
+    "command_style_settings_saved": "Command style settings saved",
+    "detailed_personalization_config": "Detailed Personalization Configuration",
+    "personal_background": "Personal Background",
+    "user_preferences": "User Preferences",
+    "custom_prompts": "Custom Prompts",
+    "command_history": "Command History", 
+    "common_tasks": "Common tasks",
+    "avoid_commands": "Avoid commands",
+    "preferred_language": "Preferred language",
+    "preferred_shell": "Preferred shell",
+    "no_custom_prompts_set": "No custom prompts set",
+    "history_enabled": "Enabled",
+    "history_disabled": "Disabled",
+    "max_entries": "Max entries",
+    "current_entries": "Current entries",
+    "config_file": "Config file",
+    
+    # Execution confirmation messages
+    "auto_executing_safe_command": "🚀 Safe command detected, auto-executing...",
+    
+    # Personalization menu options
+    "items": "items",
+    "options": "Options",
+    "full_personalization_wizard": "Full personalization setup wizard",
+    "setup_work_env_experience": "Setup work environment and experience level",
+    "setup_command_output_style": "Setup command output style",
+    "manage_custom_prompts": "Manage custom prompts",
+    "view_full_configuration": "View full configuration",
+    "back_to_main_menu": "Back to main menu",
+    
+    # Personalization system prompt context messages
+    "user_work_env_context": "User work environment: {work_env}",
+    "experience_level_context": "Experience level: {experience}",
+    "command_style_preference_context": "Command style preference: {style}",
+    "common_tasks_context": "Common task types: {tasks}",
+    "avoid_commands_context": "Commands to avoid: {commands}",
+    "user_personalization_settings": "User Personalization Settings",
+    "personalization_notice": "Note: The above are user's personalized requirements. Please consider these preferences when generating commands. However, you must still follow the original requirements: output only one complete shell command line, without any explanations, comments, or extra text.",
+    
+    # Experience level descriptions
+    "experience_beginner": "beginner - provide detailed explanations and safety tips",
+    "experience_intermediate": "intermediate - provide balanced detail level",
+    "experience_expert": "expert - can use advanced commands",
+    
+    # Command style descriptions
+    "command_style_verbose": "verbose - include full parameter explanations",
+    "command_style_concise": "concise - use simplest command forms",
+    "command_style_safe": "safe - prioritize safest commands",
+    
+    # Work environment options
+    "developer_programmer": "Developer/Programmer",
+    "system_administrator": "System Administrator",
+    "student_learner": "Student/Learner",
+    "data_scientist": "Data Scientist",
+    "general_user": "General User",
+    "other": "Other",
+    
+    # Experience level options
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "expert": "Expert",
+    
+    # Custom prompt options
+    "add_new_custom_prompt": "Add new custom prompt",
+    "remove_existing_custom_prompt": "Remove existing custom prompt",
+    "clear_all_custom_prompts": "Clear all custom prompts",
+    "list_all_custom_prompts": "List all custom prompts",
+    "exit": "Exit",
+    
+    # Custom prompt wizard messages
+    "enter_custom_prompt_instructions": "Enter custom prompt additions (one per line, empty line to finish):",
+    "added_custom_prompts": "Added {count} custom prompt additions",
+    "current_custom_prompts": "Current custom prompts",
+    
+    # Command style auto option
+    "command_style_auto": "Auto - intelligently choose the most appropriate command format",
+    
+    # Command retry and error fix messages
+    "command_error_detected": "Command execution error detected",
+    "offer_retry_with_fix": "Would you like to regenerate a fixed command based on the error message?",
+    "retry_command_question": "Regenerate fixed command",
+    "analyzing_error_and_fixing": "Analyzing error and generating fix...",
+    "failed_to_initialize_client": "Failed to initialize client",
+    "failed_to_generate_fix": "Failed to generate fix",
+    "suggested_fix": "Suggested fix",
+    "execute_fixed_command": "Execute fixed command",
+    "retry_failed": "Retry failed",
+    
+    # System prompt templates
+    "system_prompt_intro_en": "You are a cross-platform shell command expert. Users will give you instructions in natural language, and you need to output the corresponding shell command.",
+    "system_info_label": "System Information:",
+    "requirements_label": "Requirements:",
+    "requirement_1": "Output only one complete shell command line",
+    "requirement_2": "If multiple commands are needed, connect them with appropriate connectors (Windows: & or &&, Unix: &&)",
+    "requirement_3": "Do not add any explanations, comments, or extra text",
+    "requirement_4": "Generate commands based on the current operating system:",
+    "requirement_4_windows_cmd": "Windows CMD: Use dir, del, copy, move commands",
+    "requirement_4_windows_ps": "Windows PowerShell: Use Get-ChildItem, Remove-Item, Copy-Item commands",
+    "requirement_4_unix": "Linux/macOS: Use ls, rm, cp, mv commands",
+    "requirement_5": "If the instruction is ambiguous, choose the safest command",
+    "requirement_6": "Output only the command, nothing else",
+    "example_label": "Example:",
+    "example_input": "Input: list all image files in current directory",
+    "example_output_cmd": "Windows CMD Output: dir *.jpg *.jpeg *.png *.gif *.bmp",
+    "example_output_ps": "Windows PS Output: Get-ChildItem -Include *.jpg,*.jpeg,*.png,*.gif,*.bmp",
+    "example_output_unix": "Linux/macOS Output: find . -maxdepth 1 -type f \\( -iname \"*.jpg\" -o -iname \"*.jpeg\" -o -iname \"*.png\" -o -iname \"*.gif\" -o -iname \"*.bmp\" \\)",
+    
+    # Error fix instruction templates
+    "fix_intro": "The previous command failed with an error. Please fix the command based on the error message:",
+    "original_command_label": "Original command:",
+    "error_info_label": "Error message:",
+    "fix_requirements_label": "Please generate a fixed command with the following requirements:",
+    "fix_req_1": "Analyze the error cause (parameter error, syntax error, etc.)",
+    "fix_req_2": "Output only the fixed command, no explanations",
+    "fix_req_3": "Ensure the command works correctly in the current system environment",
+    "fix_req_4": "If it's a parameter error, use the correct parameter format",
+    "fix_req_5": "If the command doesn't exist, provide an alternative command",
 }

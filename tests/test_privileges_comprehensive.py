@@ -5,6 +5,7 @@ Comprehensive test suite for privilege management functionality
 
 import os
 import sys
+import platform
 import pytest
 from unittest.mock import Mock, patch
 
@@ -22,6 +23,7 @@ class TestPrivilegeManager:
         privilege_manager = PrivilegeManager()
         assert privilege_manager is not None
     
+    @pytest.mark.skipif(platform.system() == 'Windows', reason="Unix-specific test")
     @patch('os.getuid')
     def test_root_detection_unix(self, mock_getuid):
         """Test root user detection on Unix systems"""
@@ -31,6 +33,7 @@ class TestPrivilegeManager:
         # The actual implementation may vary, but we test it doesn't crash
         assert info is not None
     
+    @pytest.mark.skipif(platform.system() == 'Windows', reason="Unix-specific test")
     @patch('os.getuid')
     def test_regular_user_detection_unix(self, mock_getuid):
         """Test regular user detection on Unix systems"""
@@ -51,8 +54,9 @@ class TestPrivilegeManager:
         """Test sudo requirement detection"""
         privilege_manager = PrivilegeManager()
         # Test with a command that typically requires sudo
-        requires_sudo = privilege_manager.requires_sudo("mkdir /etc/test")
+        requires_sudo, message = privilege_manager.requires_sudo("mkdir /etc/test")
         assert isinstance(requires_sudo, bool)
+        assert isinstance(message, str)
     
     def test_singleton_pattern(self):
         """Test privilege manager singleton pattern"""

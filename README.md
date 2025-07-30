@@ -18,68 +18,55 @@
 
 ## 🚀 Quick Start
 
-### One-Click Installation
+### Installation
 
-#### Windows Users
-```powershell
-# PowerShell (Recommended) - Direct execution for proper UTF-8 display
-.\scripts\install_windows.ps1
-
-# Alternative: Command Prompt
-scripts\install_windows.bat
-```
-
-#### Linux/macOS Users
+#### Option 1: Install from PyPI (Recommended)
 ```bash
-bash scripts/install_system_unix.sh
+pip install km4sh
 ```
 
-> **Note**: For best UTF-8 display (emoji and Chinese characters), Windows users should use the direct PowerShell execution method shown above.
+#### Option 2: Install from Source
+```bash
+# Clone the repository
+git clone https://github.com/km4sh/km4sh.git
+cd km4sh
 
-### Installation Details
+# Install in development mode
+pip install -e .[dev]
 
-The installation script will:
-- ✅ Install Python dependencies automatically
-- ✅ Copy km to your system PATH (Windows Apps directory)
-- ✅ Create cross-platform command wrapper
-- ✅ No PATH modification needed - works immediately
-- ✅ No administrator privileges required
+# Or install normally
+pip install .
+```
 
-### After Installation
+### Setup
 
 1. **Set your API key:**
    ```bash
-   export DEEPSEEK_API_KEY='your-api-key'        # Linux/macOS
-   set DEEPSEEK_API_KEY=your-api-key             # Windows CMD
-   $env:DEEPSEEK_API_KEY='your-api-key'          # Windows PowerShell
+   export API_KEY='your-api-key'                 # Linux/macOS
+   set API_KEY=your-api-key                      # Windows CMD
+   $env:API_KEY='your-api-key'                   # Windows PowerShell
+   ```
+
+   Or use the legacy environment variables:
+   ```bash
+   export DEEPSEEK_API_KEY='your-api-key'        # DeepSeek API
+   export ARK_API_KEY='your-api-key'             # Volcengine API
    ```
 
 2. **Test the installation:**
    ```bash
    km --version
+   # or
+   km4sh --version
    ```
 
-### Uninstall
+### Configuration
 
-To remove km from your system:
-
-**Windows:**
-```powershell
-# Simply delete the km.bat file from Windows Apps directory
-Remove-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\km.bat"
-```
-
-**Linux/macOS:**
-```bash
-# Remove from installation directory (varies by script)
-sudo rm /usr/local/bin/km  # or wherever it was installed
-```
-
-### Troubleshooting
-
-- **Command not found**: Restart your terminal or check if the installation completed successfully
-- **API errors**: Make sure your `DEEPSEEK_API_KEY` is set correctly
-- **UTF-8 display issues**: Windows users should use `.\scripts\install_windows.ps1` directly
+km will create a configuration file at `~/.km/personalization.json` on first run. You can:
+- Store API keys securely
+- Set preferred language and shell
+- Customize command behavior
+- Configure multiple API providers
 
 ## 💡 Usage Examples
 

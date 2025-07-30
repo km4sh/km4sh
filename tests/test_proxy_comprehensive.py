@@ -27,14 +27,16 @@ class TestProxyManager:
         """Test HTTP proxy detection"""
         proxy_manager = ProxyManager()
         status = proxy_manager.get_proxy_status()
-        assert 'http_proxy' in status
+        assert 'environment_vars' in status
+        assert 'http_proxy' in status['environment_vars']
     
     @patch.dict(os.environ, {'https_proxy': 'https://proxy.example.com:8080'})
     def test_detect_https_proxy(self):
         """Test HTTPS proxy detection"""
         proxy_manager = ProxyManager()
         status = proxy_manager.get_proxy_status()
-        assert 'https_proxy' in status
+        assert 'environment_vars' in status
+        assert 'https_proxy' in status['environment_vars']
     
     @patch('subprocess.run')
     def test_connectivity_test(self, mock_run):
