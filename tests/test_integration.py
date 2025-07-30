@@ -141,10 +141,11 @@ class TestComponentsIntegration:
         """Test proxy manager"""
         manager = ProxyManager()
         
-        # Test basic functionality
-        recommendation = manager.get_proxy_recommendation()
-        assert 'proxy_needed' in recommendation
-        assert 'message' in recommendation
+        # Test basic functionality - get_proxy_recommendation returns (use_proxy, recommendation, suggestions)
+        use_proxy, recommendation, suggestions = manager.get_proxy_recommendation()
+        assert isinstance(use_proxy, bool)
+        assert isinstance(recommendation, str)
+        assert isinstance(suggestions, list)
     
     def test_personalization_manager(self):
         """Test personalization manager"""
