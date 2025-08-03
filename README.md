@@ -1,335 +1,267 @@
-# km - AI-Powered Natural Language Command Line Tool
+# km - 自然语言命令行工具 / Natural Language Command Tool
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Cross Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](https://github.com)
-
-**km** is an intelligent command-line tool that transforms natural language instructions into system commands. It supports both English and Chinese, automatically adapts commands for different platforms, and includes built-in safety checks.
-
-## ✨ Features
-
-- 🌐 **Cross-platform**: Works on Windows, Linux, and macOS
-- 🗣️ **Natural Language**: Convert plain language to shell commands
-- 🌍 **Multilingual**: Full support for English and Chinese
-- 🔄 **Smart Adaptation**: Automatically converts Unix commands to Windows equivalents
-- 🛡️ **Safety First**: Built-in dangerous command detection
-- ⚡ **Easy Installation**: One-click system-wide installation
-- 🎯 **Context Aware**: Understands file operations, system tasks, and more
-
-## 🚀 Quick Start
-
-### Installation
-
-#### Option 1: Install from PyPI (Recommended)
-```bash
-pip install km4sh
-```
-
-#### Option 2: Install from Source
-```bash
-# Clone the repository
-git clone https://github.com/km4sh/km4sh.git
-cd km4sh
-
-# Install in development mode
-pip install -e .[dev]
-
-# Or install normally
-pip install .
-```
-
-### Setup
-
-1. **Set your API key:**
-   ```bash
-   export API_KEY='your-api-key'                 # Linux/macOS
-   set API_KEY=your-api-key                      # Windows CMD
-   $env:API_KEY='your-api-key'                   # Windows PowerShell
-   ```
-
-   Or use the legacy environment variables:
-   ```bash
-   export DEEPSEEK_API_KEY='your-api-key'        # DeepSeek API
-   export ARK_API_KEY='your-api-key'             # Volcengine API
-   ```
-
-2. **Test the installation:**
-   ```bash
-   km --version
-   # or
-   km4sh --version
-   ```
-
-### Configuration
-
-km will create a configuration file at `~/.km/personalization.json` on first run. You can:
-- Store API keys securely
-- Set preferred language and shell
-- Customize command behavior
-- Configure multiple API providers
-
-## 💡 Usage Examples
-
-### Basic Commands
-```bash
-# File operations
-km "list all files in current directory"
-km "find all Python files"
-km "copy all images to backup folder"
-
-# System information
-km "show running processes"
-km "display disk usage"
-km "check network connections"
-
-# Development tasks
-km "find all TODO comments in code"
-km "show git commit history"
-km "run tests in current project"
-```
-
-### Chinese Support
-```bash
-km "列出当前目录所有文件"
-km "查找所有Python文件"
-km "显示系统进程"
-```
-
-### Language Options
-```bash
-km --lang en_US "your instruction"    # Force English
-km --lang zh_CN "你的指令"             # Force Chinese
-```
-
-### Safety Mode
-```bash
-km --yes "mkdir test_folder"          # Skip confirmation for safe commands
-```
-
-## 🔧 Configuration
-
-### Environment Variables
-
-- `DEEPSEEK_API_KEY`: Your DeepSeek API key (required)
-- `KM_LANG`: Default language (`en_US` or `zh_CN`)
-- `KM_SAFE_MODE`: Enable/disable safety checks (`true`/`false`)
-
-### Proxy Support
-
-km automatically detects and handles proxy configurations:
-
-```bash
-# Proxy environment variables are automatically detected
-export http_proxy=http://proxy.company.com:8080
-export https_proxy=http://proxy.company.com:8080
-```
-
-## 🛡️ Safety Features
-
-km includes built-in protection against dangerous operations:
-
-- **Command Analysis**: Automatically identifies potentially harmful commands
-- **Interactive Confirmation**: Prompts before executing risky operations
-- **Platform-Specific Patterns**: Different safety rules for Windows/Unix systems
-- **Sandbox Mode**: Option to preview commands without execution
-
-## 🌐 Cross-Platform Support
-
-### Command Translation
-
-km automatically translates Unix commands to Windows equivalents:
-
-| Unix Command | Windows Translation |
-|--------------|-------------------|
-| `ls -la` | `dir /a` |
-| `cat file.txt` | `type file.txt` |
-| `grep pattern` | `findstr pattern` |
-| `ps aux` | `tasklist` |
-| `kill PID` | `taskkill /PID` |
-
-### Shell Detection
-
-- **Windows**: Automatically detects CMD vs PowerShell
-- **Linux/macOS**: Supports bash, zsh, fish shells
-- **Adaptive Output**: Commands optimized for detected shell
-
-## 📦 Installation Details
-
-### What Gets Installed
-
-The installer performs the following:
-
-1. **Dependency Installation**: Automatically installs required Python packages
-2. **Smart Location**: Installs to `%LOCALAPPDATA%\Microsoft\WindowsApps` (already in PATH)
-3. **Immediate Availability**: Command works instantly, no terminal restart needed
-4. **Unicode Support**: Proper emoji and Chinese character display
-
-### Installation Locations
-
-#### Windows
-- **Installation**: `%LOCALAPPDATA%\Microsoft\WindowsApps\km.bat`
-- **Advantage**: No PATH modification needed, works immediately
-
-#### Linux/macOS
-- **System Install**: `/opt/km`
-- **User Install**: `~/.local/share/km`
-
-## 🗑️ Uninstallation
-
-### Windows
-Simply delete the file:
-```powershell
-Remove-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\km.bat"
-```
-
-### Linux/macOS
-```bash
-# Run the uninstaller script
-~/.local/share/km/uninstall.sh      # User install
-# or
-/opt/km/uninstall.sh               # System install
-```
-
-## 🔧 Development Setup
-
-For developers who want to contribute or customize:
-
-```bash
-# 1. Clone the repository
-git clone <repository-url>
-cd km4sh
-
-# 2. Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Linux/macOS
-venv\Scripts\activate     # Windows
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Run directly
-python km.py "your instruction"
-
-# 5. Run tests
-python -m pytest tests/
-```
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-python -m pytest tests/ -v
-
-# Run specific test categories
-python -m pytest tests/test_platform.py      # Platform-specific tests
-python -m pytest tests/test_i18n.py          # Internationalization tests
-python -m pytest tests/test_core.py          # Core functionality tests
-
-# Run Windows compatibility tests
-python tests/test_windows_compatibility.py   # Windows-specific tests
-```
-
-## 📋 Requirements
-
-- **Python**: 3.8 or higher
-- **Operating System**: Windows 10+, Linux (any modern distro), macOS 10.14+
-- **Internet Connection**: Required for AI command generation
-- **API Key**: DeepSeek API key (free tier available)
-
-### Python Dependencies
-
-- `openai>=1.0.0`: AI model integration
-- `requests>=2.28.0`: HTTP client
-- `httpx[socks]`: Advanced HTTP client with proxy support  
-- `socksio`: SOCKS proxy support
-
-## 🌟 Advanced Features
-
-### Personalization
-
-km learns from your usage patterns and can be customized:
-
-```bash
-km --setup-personalization    # Configure personal preferences
-km --show-config              # Display current configuration
-```
-
-### Custom Prompts
-
-Create custom command templates:
-
-```bash
-km --setup-custom-prompts     # Set up custom instruction templates
-```
-
-### Integration Examples
-
-```bash
-# Git workflows
-km "create a new feature branch called user-auth"
-km "commit all changes with message 'add user authentication'"
-
-# Docker operations  
-km "build docker image from current directory"
-km "run container with port mapping"
-
-# File management
-km "backup all documents to external drive"
-km "organize photos by date created"
-```
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
-
-### Development Workflow
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support & Troubleshooting
-
-### Common Issues
-
-**Installation fails with permission error:**
-- Windows: Run installer as Administrator
-- Linux/macOS: Use `sudo` or choose user installation mode
-
-**`km` command not found after installation:**
-1. Restart your terminal/command prompt
-2. Check if installation directory is in PATH
-3. On Windows, you may need to log out and back in
-
-**Python environment issues:**
-- Ensure Python 3.8+ is installed and in PATH
-- On some systems, use `python3` instead of `python`
-
-**API connection issues:**
-- Verify your `DEEPSEEK_API_KEY` is set correctly  
-- Check your internet connection and proxy settings
-- Ensure your API key has sufficient quota
-
-### Getting Help
-
-- 📚 Check the [FAQ](docs/FAQ.md)
-- 🐛 Report bugs via [GitHub Issues](issues)
-- 💬 Join our [Discord Community](discord-link)
-- 📧 Email support: support@km-tool.com
-
-## 🔮 Roadmap
-
-- [ ] Plugin system for custom commands
-- [ ] Integration with more AI models
-- [ ] Advanced command history and analytics
+[中文](#中文) | [English](#english)
 
 ---
 
-**Made with ❤️ by km4sh**
+## 中文
+
+### 🎯 项目简介
+
+**km** 是一个智能命令行工具，能够将中文自然语言指令转换为对应的shell命令并执行。无论你使用的是 Windows、macOS 还是 Linux，km 都能理解你的意图并生成适合当前操作系统的命令。
+
+### ✨ 主要特性
+
+- 🌍 **跨平台支持**: 支持 Windows (CMD/PowerShell)、macOS 和 Linux (Bash/Zsh)
+- 🗣️ **自然语言交互**: 使用中文或英文自然语言描述你想要执行的操作
+- 🔒 **安全执行**: 执行前会显示生成的命令，让你确认后再执行
+- 🌐 **多语言支持**: 支持中文和英文界面
+- 🎨 **个性化配置**: 支持用户偏好设置和命令别名
+- 🔧 **代理支持**: 内置网络代理配置功能
+
+### 🚀 快速开始
+
+#### 安装要求
+
+- Python 3.8 或更高版本
+- 有效的 DeepSeek API Key
+
+#### 安装方法
+
+1. **克隆仓库**
+```bash
+git clone https://github.com/km4sh/km4sh.git
+cd km4sh
+```
+
+2. **安装依赖**
+```bash
+pip install -r requirements.txt
+```
+
+3. **配置 API Key**
+```bash
+export DEEPSEEK_API_KEY="your_deepseek_api_key"
+```
+
+4. **运行工具**
+```bash
+python km.py "列出当前目录下的所有图片文件"
+```
+
+### 📖 使用方法
+
+#### 基本语法
+```bash
+python km.py "你的指令"
+```
+
+#### 使用示例
+
+```bash
+# 文件操作
+python km.py "列出当前目录下的所有Python文件"
+python km.py "删除所有临时文件"
+python km.py "将所有图片文件移动到images目录"
+
+# 系统信息
+python km.py "查看系统内存使用情况"
+python km.py "显示当前运行的进程"
+python km.py "检查磁盘空间"
+
+# 网络操作
+python km.py "测试网络连接"
+python km.py "下载指定网址的文件"
+python km.py "查看网络接口信息"
+
+# Git操作
+python km.py "提交所有更改并推送到远程仓库"
+python km.py "查看最近的提交记录"
+python km.py "创建新分支"
+```
+
+### 🛠️ 高级配置
+
+#### 环境变量
+- `DEEPSEEK_API_KEY`: DeepSeek API密钥（必需）
+- `KM_LANGUAGE`: 界面语言 (zh_CN/en_US，默认: zh_CN)
+- `KM_CONFIRM`: 是否需要确认执行 (true/false，默认: true)
+
+### 🧪 开发和测试
+
+#### 安装开发依赖
+```bash
+pip install -e ".[dev]"
+```
+
+#### 运行测试
+```bash
+pytest
+```
+
+#### 代码格式化
+```bash
+black src/ tests/
+isort src/ tests/
+```
+
+### 📁 项目结构
+
+```
+km4sh/
+├── src/km/           # 核心源码
+│   ├── core.py       # 主要功能实现
+│   ├── i18n.py       # 国际化支持
+│   ├── platform.py   # 平台检测
+│   ├── proxy.py      # 代理配置
+│   └── locales/      # 语言文件
+├── tests/            # 测试文件
+├── scripts/          # 辅助脚本
+└── km.py            # 主程序入口
+```
+
+### 🤝 贡献指南
+
+欢迎提交 Issues 和 Pull Requests！
+
+1. Fork 本仓库
+2. 创建你的功能分支 (`git checkout -b feature/amazing-feature`)
+3. 提交你的更改 (`git commit -m 'Add some amazing feature'`)
+4. 推送到分支 (`git push origin feature/amazing-feature`)
+5. 打开 Pull Request
+
+### 📄 许可证
+
+本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
+
+---
+
+## English
+
+### 🎯 Project Overview
+
+**km** is an intelligent command-line tool that converts natural language instructions into corresponding shell commands and executes them. Whether you're using Windows, macOS, or Linux, km understands your intent and generates commands suitable for your current operating system.
+
+### ✨ Key Features
+
+- 🌍 **Cross-platform Support**: Works on Windows (CMD/PowerShell), macOS, and Linux (Bash/Zsh)
+- 🗣️ **Natural Language Interface**: Describe operations using natural Chinese or English
+- 🔒 **Safe Execution**: Shows generated commands before execution for your confirmation
+- 🌐 **Multi-language Support**: Supports both Chinese and English interfaces
+- 🎨 **Personalization**: User preference settings and command aliases
+- 🔧 **Proxy Support**: Built-in network proxy configuration
+
+### 🚀 Quick Start
+
+#### Requirements
+
+- Python 3.8 or higher
+- Valid DeepSeek API Key
+
+#### Installation
+
+1. **Clone the repository**
+```bash
+git clone https://github.com/km4sh/km4sh.git
+cd km4sh
+```
+
+2. **Install dependencies**
+```bash
+pip install -r requirements.txt
+```
+
+3. **Configure API Key**
+```bash
+export DEEPSEEK_API_KEY="your_deepseek_api_key"
+```
+
+4. **Run the tool**
+```bash
+python km.py "list all image files in current directory"
+```
+
+### 📖 Usage
+
+#### Basic Syntax
+```bash
+python km.py "your instruction"
+```
+
+#### Examples
+
+```bash
+# File operations
+python km.py "list all Python files in current directory"
+python km.py "delete all temporary files"
+python km.py "move all image files to images directory"
+
+# System information
+python km.py "show memory usage"
+python km.py "display running processes"
+python km.py "check disk space"
+
+# Network operations
+python km.py "test network connectivity"
+python km.py "download file from URL"
+python km.py "show network interface information"
+
+# Git operations
+python km.py "commit all changes and push to remote"
+python km.py "show recent commit history"
+python km.py "create new branch"
+```
+
+### 🛠️ Advanced Configuration
+
+#### Environment Variables
+- `DEEPSEEK_API_KEY`: DeepSeek API key (required)
+- `KM_LANGUAGE`: Interface language (zh_CN/en_US, default: zh_CN)
+- `KM_CONFIRM`: Whether confirmation is required (true/false, default: true)
+
+### 🧪 Development and Testing
+
+#### Install development dependencies
+```bash
+pip install -e ".[dev]"
+```
+
+#### Run tests
+```bash
+pytest
+```
+
+#### Code formatting
+```bash
+black src/ tests/
+isort src/ tests/
+```
+
+### 📁 Project Structure
+
+```
+km4sh/
+├── src/km/           # Core source code
+│   ├── core.py       # Main functionality
+│   ├── i18n.py       # Internationalization
+│   ├── platform.py   # Platform detection
+│   ├── proxy.py      # Proxy configuration
+│   └── locales/      # Language files
+├── tests/            # Test files
+├── scripts/          # Helper scripts
+└── km.py            # Main program entry
+```
+
+### 🤝 Contributing
+
+Issues and Pull Requests are welcome!
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

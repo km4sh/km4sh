@@ -263,7 +263,7 @@ class ShellPlatform:
                 return subprocess.run(
                     shell_cmd + [adapted_command],
                     capture_output=capture_output,
-                    text=True,
+                    text=True if capture_output else False,
                     **shell_kwargs
                 )
             else:
@@ -272,14 +272,14 @@ class ShellPlatform:
                     adapted_command,
                     shell=True,
                     capture_output=capture_output,
-                    text=True
+                    text=True if capture_output else False
                 )
         else:
             # For Unix-like systems, use shell command array
             return subprocess.run(
                 shell_cmd + [adapted_command],
                 capture_output=capture_output,
-                text=True,
+                text=True if capture_output else False,
                 **shell_kwargs
             )
     

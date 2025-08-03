@@ -150,6 +150,7 @@ MESSAGES = {
     "sudo_command": "sudo命令",
     "confirm_sudo": "🤔 是否使用sudo执行? (输入 'YES' 确认): ",
     "sudo_execution_cancelled": "❌ 用户取消sudo执行",
+    "interactive_command_notice": "🔄 交互式命令执行中...",
     
     # Proxy management messages
     "testing_connectivity": "🌐 测试网络连接...",

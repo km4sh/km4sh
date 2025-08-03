@@ -150,6 +150,7 @@ For more information, visit: https://github.com/km4sh/km4sh""",
     "sudo_command": "Sudo command",
     "confirm_sudo": "🤔 Execute with sudo? (type 'YES' to confirm): ",
     "sudo_execution_cancelled": "❌ User cancelled sudo execution",
+    "interactive_command_notice": "🔄 Executing interactive command...",
     
     # Proxy management messages
     "testing_connectivity": "🌐 Testing network connectivity...",

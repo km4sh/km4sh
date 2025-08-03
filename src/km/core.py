@@ -605,6 +605,41 @@ def create_fix_instruction(original_command: str, error_output: str, locale: str
 5. {_('fix_req_5')}"""
 
 
+def _needs_interactive_execution(command: str) -> bool:
+    """
+    Check if command needs interactive execution (no output capture)
+    Returns True for commands that require user input like sudo, ssh, etc.
+    """
+    command_lower = command.lower().strip()
+    
+    # Commands that commonly require interactive input
+    interactive_patterns = [
+        r'\bsudo\s+(?!--version\b)',  # sudo commands but not --version
+        r'\bsu\s+\w',    # switch user with username
+        r'\bssh\s+\w',   # ssh connections with target
+        r'^\s*passwd\b', # passwd command at start of line (not file paths)
+        r'\bmysql\b.*-p',  # mysql client with password flag
+        r'\bpsql\b.*-W',  # postgresql client with password prompt
+        r'\bftp\s+\w',   # ftp client with server
+        r'\btelnet\s+\w', # telnet with host
+        r'\bgpg\s+--\w*sign',  # gpg signing operations
+        r'\bapt\s+(install|upgrade|dist-upgrade)\b',  # apt install/upgrade operations
+        r'\byum\s+(install|update|upgrade)\b',  # yum install/update operations
+        r'\bdnf\s+(install|update|upgrade)\b',  # dnf install/update operations
+        r'\bpacman\s+-S\b',    # pacman install
+        r'\bsystemctl\s+(start|stop|restart|enable|disable)\b',  # systemctl management commands
+        r'\bservice\s+\w+\s+(start|stop|restart)\b',  # service command management
+    ]
+    
+    # Check if command matches any interactive pattern
+    import re
+    for pattern in interactive_patterns:
+        if re.search(pattern, command_lower):
+            return True
+    
+    return False
+
+
 def execute_command(command: str) -> bool:
     """Execute command using platform-appropriate method"""
     try:
@@ -619,23 +654,32 @@ def execute_command(command: str) -> bool:
         # Add to shell history before execution
         add_to_shell_history(command)
         
-        # Use platform-aware execution
-        result = platform.execute_command(command, capture_output=True)  # Capture output for error analysis
+        # Check if command requires interactive input (sudo, password prompts, etc.)
+        needs_interaction = _needs_interactive_execution(command)
         
-        # Print the output if there was any
-        if result.stdout:
-            stdout_content = result.stdout
-            if isinstance(stdout_content, bytes):
-                stdout_content = stdout_content.decode('utf-8', errors='ignore')
-            print(stdout_content)
+        if needs_interaction:
+            # For interactive commands, don't capture output - let user see prompts and provide input
+            print(f"{_('interactive_command_notice')}")
+            result = platform.execute_command(command, capture_output=False)
+            print("="*60)
+        else:
+            # Use platform-aware execution with output capture for non-interactive commands
+            result = platform.execute_command(command, capture_output=True)
             
-        if result.stderr:
-            stderr_content = result.stderr
-            if isinstance(stderr_content, bytes):
-                stderr_content = stderr_content.decode('utf-8', errors='ignore')
-            print(stderr_content)
-        
-        print("="*60)
+            # Print the output if there was any
+            if result.stdout:
+                stdout_content = result.stdout
+                if isinstance(stdout_content, bytes):
+                    stdout_content = stdout_content.decode('utf-8', errors='ignore')
+                print(stdout_content)
+                
+            if result.stderr:
+                stderr_content = result.stderr
+                if isinstance(stderr_content, bytes):
+                    stderr_content = stderr_content.decode('utf-8', errors='ignore')
+                print(stderr_content)
+            
+            print("="*60)
         
         # Check if command succeeded or if it's an acceptable exit code
         if result.returncode == 0:
