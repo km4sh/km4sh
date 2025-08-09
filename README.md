@@ -28,6 +28,27 @@
 
 #### 安装方法
 
+**方法一：通过 pip 安装（推荐）**
+
+1. **安装 km4sh**
+```bash
+pip install km4sh
+```
+
+2. **配置 API Key**
+```bash
+export DEEPSEEK_API_KEY="your_deepseek_api_key"
+```
+
+3. **直接使用**
+```bash
+km "列出当前目录下的所有图片文件"
+# 或者
+km4sh "列出当前目录下的所有图片文件"
+```
+
+**方法二：从源码安装**
+
 1. **克隆仓库**
 ```bash
 git clone https://github.com/km4sh/km4sh.git
@@ -46,38 +67,40 @@ export DEEPSEEK_API_KEY="your_deepseek_api_key"
 
 4. **运行工具**
 ```bash
-python km.py "列出当前目录下的所有图片文件"
+km "列出当前目录下的所有图片文件"
 ```
 
 ### 📖 使用方法
 
 #### 基本语法
 ```bash
-python km.py "你的指令"
+km "你的指令"
+# 或者
+km4sh "你的指令"
 ```
 
 #### 使用示例
 
 ```bash
 # 文件操作
-python km.py "列出当前目录下的所有Python文件"
-python km.py "删除所有临时文件"
-python km.py "将所有图片文件移动到images目录"
+km "列出当前目录下的所有Python文件"
+km "删除所有临时文件"
+km "将所有图片文件移动到images目录"
 
 # 系统信息
-python km.py "查看系统内存使用情况"
-python km.py "显示当前运行的进程"
-python km.py "检查磁盘空间"
+km "查看系统内存使用情况"
+km "显示当前运行的进程"
+km "检查磁盘空间"
 
 # 网络操作
-python km.py "测试网络连接"
-python km.py "下载指定网址的文件"
-python km.py "查看网络接口信息"
+km "测试网络连接"
+km "下载指定网址的文件"
+km "查看网络接口信息"
 
 # Git操作
-python km.py "提交所有更改并推送到远程仓库"
-python km.py "查看最近的提交记录"
-python km.py "创建新分支"
+km "提交所有更改并推送到远程仓库"
+km "查看最近的提交记录"
+km "创建新分支"
 ```
 
 ### 🛠️ 高级配置
@@ -160,6 +183,27 @@ km4sh/
 
 #### Installation
 
+**Method 1: Install via pip (Recommended)**
+
+1. **Install km4sh**
+```bash
+pip install km4sh
+```
+
+2. **Configure API Key**
+```bash
+export DEEPSEEK_API_KEY="your_deepseek_api_key"
+```
+
+3. **Use directly**
+```bash
+km "list all image files in current directory"
+# or
+km4sh "list all image files in current directory"
+```
+
+**Method 2: Install from source**
+
 1. **Clone the repository**
 ```bash
 git clone https://github.com/km4sh/km4sh.git
@@ -178,38 +222,40 @@ export DEEPSEEK_API_KEY="your_deepseek_api_key"
 
 4. **Run the tool**
 ```bash
-python km.py "list all image files in current directory"
+km "list all image files in current directory"
 ```
 
 ### 📖 Usage
 
 #### Basic Syntax
 ```bash
-python km.py "your instruction"
+km "your instruction"
+# or
+km4sh "your instruction"
 ```
 
 #### Examples
 
 ```bash
 # File operations
-python km.py "list all Python files in current directory"
-python km.py "delete all temporary files"
-python km.py "move all image files to images directory"
+km "list all Python files in current directory"
+km "delete all temporary files"
+km "move all image files to images directory"
 
 # System information
-python km.py "show memory usage"
-python km.py "display running processes"
-python km.py "check disk space"
+km "show memory usage"
+km "display running processes"
+km "check disk space"
 
 # Network operations
-python km.py "test network connectivity"
-python km.py "download file from URL"
-python km.py "show network interface information"
+km "test network connectivity"
+km "download file from URL"
+km "show network interface information"
 
 # Git operations
-python km.py "commit all changes and push to remote"
-python km.py "show recent commit history"
-python km.py "create new branch"
+km "commit all changes and push to remote"
+km "show recent commit history"
+km "create new branch"
 ```
 
 ### 🛠️ Advanced Configuration

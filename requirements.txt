@@ -6,3 +6,4 @@ openai>=1.0.0
 requests>=2.28.0
 httpx[socks]>=0.24.0
 socksio>=1.0.0
+rich>=13.0.0

@@ -8,6 +8,7 @@ import json
 from typing import Dict, Optional, Any
 from pathlib import Path
 from .i18n import _
+from .core import print_info, print_error, print_success, print_warning
 
 class PersonalizationManager:
     """Handle user personalization and custom prompts"""
@@ -236,7 +237,7 @@ class PersonalizationManager:
             if os.getenv('CI') or os.getenv('GITHUB_ACTIONS'):
                 icon = ""
             else:
-                icon = "🎯 "
+                icon = "[*] "
             
             personalization_section = "\n\n" + icon + _('user_personalization_settings') + ":\n" + '\n'.join(f"- {addition}" for addition in additions)
             personalization_notice = "\n\n" + _('personalization_notice')
@@ -367,7 +368,7 @@ class PersonalizationManager:
         
         if custom_prompts:
             self.config['custom_prompts']['system_prompt_additions'] = custom_prompts
-            print(f"✅ {_('added_custom_prompts').format(count=len(custom_prompts))}")
+            print_success(f"{_('added_custom_prompts').format(count=len(custom_prompts))}")
         
         # Save configuration
         self.save_config()
@@ -376,25 +377,25 @@ class PersonalizationManager:
     
     def setup_custom_prompts(self):
         """Interactive setup for custom prompts only"""
-        print(_("custom_prompt_wizard_start"))
-        print("=" * 50)
+        print_info(_("custom_prompt_wizard_start"))
+        print_info("=" * 50)
         
-        print(_("custom_prompt_description"))
-        print(_("custom_prompt_examples"))
+        print_info(_("custom_prompt_description"))
+        print_info(_("custom_prompt_examples"))
         
         # Show current custom prompts if any
         current_prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if current_prompts:
-            print(f"\n📋 {_('current_custom_prompts')} ({len(current_prompts)}):")
-            for i, prompt in enumerate(current_prompts, 1):
-                print(f"  {i}. {prompt}")
+            print_info(f"\n{_('current_custom_prompts')} ({len(current_prompts)}):")
+        for i, prompt in enumerate(current_prompts, 1):
+            print_info(f"  {i}. {prompt}")
         
-        print(f"\n{_('custom_prompt_options')}")
-        print(f"1. {_('add_new_custom_prompt')}")
-        print(f"2. {_('remove_existing_custom_prompt')}")
-        print(f"3. {_('clear_all_custom_prompts')}")
-        print(f"4. {_('list_all_custom_prompts')}")
-        print(f"5. {_('exit')}")
+        print_info(f"\n{_('custom_prompt_options')}")
+        print_info(f"1. {_('add_new_custom_prompt')}")
+        print_info(f"2. {_('remove_existing_custom_prompt')}")
+        print_info(f"3. {_('clear_all_custom_prompts')}")
+        print_info(f"4. {_('list_all_custom_prompts')}")
+        print_info(f"5. {_('exit')}")
         
         try:
             choice = input(_("enter_choice") + ": ").strip()
@@ -410,38 +411,38 @@ class PersonalizationManager:
             elif choice == '5':
                 return
             else:
-                print(_("invalid_choice"))
+                print_error(_("invalid_choice"))
                 return self.setup_custom_prompts()  # Recursive call for invalid choice
                 
         except (EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info(_("setup_cancelled"))
             return
     
     def _add_custom_prompt(self):
         """Add a new custom prompt"""
-        print(_("add_custom_prompt_instruction"))
+        print_info(_("add_custom_prompt_instruction"))
         try:
             prompt = input("> ").strip()
             if prompt:
                 prompts = self.config.setdefault('custom_prompts', {}).setdefault('system_prompt_additions', [])
                 prompts.append(prompt)
                 self.save_config()
-                print(f"✅ {_('custom_prompt_added')}: {prompt}")
+                print_success(f"{_('custom_prompt_added')}: {prompt}")
             else:
-                print(_("empty_prompt_ignored"))
+                print_info(_("empty_prompt_ignored"))
         except (EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info(_("setup_cancelled"))
     
     def _remove_custom_prompt(self):
         """Remove an existing custom prompt"""
         prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if not prompts:
-            print(_("no_custom_prompts"))
+            print_info(_("no_custom_prompts"))
             return
         
-        print(_("select_prompt_to_remove"))
+        print_info(_("select_prompt_to_remove"))
         for i, prompt in enumerate(prompts, 1):
-            print(f"  {i}. {prompt}")
+            print_info(f"  {i}. {prompt}")
         
         try:
             choice = input(_("enter_choice") + ": ").strip()
@@ -449,17 +450,17 @@ class PersonalizationManager:
             if 0 <= idx < len(prompts):
                 removed = prompts.pop(idx)
                 self.save_config()
-                print(f"✅ {_('custom_prompt_removed')}: {removed}")
+                print_success(f"{_('custom_prompt_removed')}: {removed}")
             else:
-                print(_("invalid_choice"))
+                print_error(_("invalid_choice"))
         except (ValueError, EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info(_("setup_cancelled"))
     
     def _clear_custom_prompts(self):
         """Clear all custom prompts"""
         prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if not prompts:
-            print(_("no_custom_prompts"))
+            print_info(_("no_custom_prompts"))
             return
         
         try:
@@ -467,23 +468,23 @@ class PersonalizationManager:
             if confirm in ['y', 'yes']:
                 self.config['custom_prompts']['system_prompt_additions'] = []
                 self.save_config()
-                print(f"✅ {_('all_prompts_cleared')}")
+                print_success(f"{_('all_prompts_cleared')}")
             else:
-                print(_("operation_cancelled"))
+                print_info(_("operation_cancelled"))
         except (EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info(_("setup_cancelled"))
     
     def _list_custom_prompts(self):
         """List all current custom prompts"""
         prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if not prompts:
-            print(_("no_custom_prompts"))
+            print_info(_("no_custom_prompts"))
             return
         
-        print(f"\n📋 {_('current_custom_prompts')} ({len(prompts)}):")
+        print_info(f"\n{_('current_custom_prompts')} ({len(prompts)}):")
         for i, prompt in enumerate(prompts, 1):
-            print(f"  {i}. {prompt}")
-        print()
+            print_info(f"  {i}. {prompt}")
+        print_info("")
     
     def get_config_summary(self) -> Dict[str, Any]:
         """Get a summary of current configuration"""
