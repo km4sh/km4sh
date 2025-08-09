@@ -32,7 +32,7 @@ MESSAGES = {
     "user_interrupted": "User interrupted execution",
     
     # Errors
-    "error": "Error",
+    "error": "❌ Error",
     "missing_openai": "Please install openai library first",
     "install_openai": "Run: pip install openai>=1.0.0",
     "missing_api_key": "Please set API_KEY environment variable",

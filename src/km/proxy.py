@@ -10,7 +10,7 @@ import time
 import threading
 from typing import Dict, Optional, Tuple, Any
 from .i18n import _
-from .core import print_success, print_error
+from .core import print_success, print_error, print_info
 
 class ProxyManager:
     """Handle proxy detection and configuration"""
@@ -123,27 +123,27 @@ class ProxyManager:
         }
         
         if verbose:
-            print(_("testing_connectivity"))
+            print_info(f"[*] {_('testing_connectivity')}")
         
         # Test direct connectivity first
         if verbose:
-            print(_("testing_direct_connection"))
+            print_info(f"[*] {_('testing_direct_connection')}")
         result['direct_working'] = self._test_direct_connectivity()
         
         if verbose:
             if result['direct_working']:
-                print(_("direct_connection_ok"))
+                print_success(f"[✓] {_('direct_connection_ok')}")
             else:
-                print(_("direct_connection_failed"))
+                print_error(f"[X] {_('direct_connection_failed')}")
         
         # Test proxy connectivity if proxies are configured
         if self.proxy_config['has_proxy']:
             if verbose:
-                print(_("testing_proxy_connection"))
+                print_info(f"[*] {_('testing_proxy_connection')}")
             
             for var, proxy_url in self.proxy_config['proxy_urls'].items():
                 if verbose:
-                    print(f"  {_('testing_proxy')}: {var}={proxy_url}")
+                    print_info(f"  [*] {_('testing_proxy')}: {var}={proxy_url}")
                 is_working = self._test_proxy_connectivity(proxy_url)
                 result['tested_proxies'].append({
                     'var': var,
@@ -154,10 +154,10 @@ class ProxyManager:
                 if is_working:
                     result['proxy_working'] = True
                     if verbose:
-                        print_success(f"  {_('proxy_working')}")
+                        print_success(f"  [✓] {_('proxy_working')}")
                 else:
                     if verbose:
-                        print_error(f"  {_('proxy_not_working')}")
+                        print_error(f"  [X] {_('proxy_not_working')}")
         
         # Determine recommendation
         if result['direct_working'] and not self.proxy_config['has_proxy']:
@@ -219,7 +219,7 @@ class ProxyManager:
             for var in self.proxy_env_vars:
                 if var.lower() in self.proxy_config['proxy_urls']:
                     env_modifications[var] = None  # Will be unset
-            print(_("proxy_temporarily_disabled"))
+            print_info(f"[*] {_('proxy_temporarily_disabled')}")
             
         elif use_proxy and self.proxy_config['has_proxy']:
             # Keep current proxy settings
@@ -227,7 +227,7 @@ class ProxyManager:
                 value = os.environ.get(var)
                 if value:
                     env_modifications[var] = value
-            print(_("proxy_settings_maintained"))
+            print_info(f"[*] {_('proxy_settings_maintained')}")
         
         return env_modifications
     

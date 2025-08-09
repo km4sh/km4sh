@@ -269,15 +269,15 @@ def check_and_get_api_key() -> Tuple[Optional[str], APIProvider]:
 def init_client(verbose: bool = True):
     """Initialize OpenAI client with proxy-aware configuration"""
     if OpenAI is None:
-        print_error(_("error") + ": " + _("missing_openai"))
-        print_info(_("install_openai"))
+        print_error(f"[X] {_('error')}: {_('missing_openai')}")
+        print_info(f"[*] {_('install_openai')}")
         return None, None
     
     # Get API key and provider with user prompt if needed
     api_key, provider = check_and_get_api_key()
     if not api_key:
-        print_error(_("error") + ": " + _("missing_api_key"))
-        print_info(_("api_key_instruction"))
+        print_error(f"[X] {_('error')}: {_('missing_api_key')}")
+        print_info(f"[*] {_('api_key_instruction')}")
         return None, None
     
     # Get provider configuration
@@ -300,14 +300,14 @@ def init_client(verbose: bool = True):
         # Only test connectivity on first run, not every time
         if not hasattr(init_client, '_proxy_tested'):
             if verbose:
-                print_info(_("proxy_auto_detection"))
+                print_info(f"[*] {_('proxy_auto_detection')}")
             use_proxy, recommendation, suggestions = proxy_manager.get_proxy_recommendation(verbose)
             
             if verbose and recommendation != 'both_working' and suggestions:
-                print_info(_('network_recommendation') + ":")
-                for suggestion in suggestions:
-                    print_info(f"  • {suggestion}")
-                print()
+                 print_info(f"[*] {_('network_recommendation')}:")
+                 for suggestion in suggestions:
+                     print_info(f"  • {suggestion}")
+                 print()
             
             init_client._proxy_tested = True
         
@@ -324,13 +324,13 @@ def init_client(verbose: bool = True):
     except Exception as e:
         error_msg = str(e)
         if "socksio" in error_msg or "socks" in error_msg.lower():
-            print_error(_("error") + ": " + _("proxy_config_error"))
-            print_info(_("proxy_solution_1"))
-            print_info(_("proxy_solution_2"))
-            print_info(_("proxy_solution_2_cmd"))
-            print_info(_("proxy_solution_3"))
+            print_error(f"[X] {_('error')}: {_('proxy_config_error')}")
+            print_info(f"[*] {_('proxy_solution_1')}")
+            print_info(f"[*] {_('proxy_solution_2')}")
+            print_info(f"[*] {_('proxy_solution_2_cmd')}")
+            print_info(f"[*] {_('proxy_solution_3')}")
         else:
-            print_error(_("error") + ": " + _("client_init_failed") + f": {e}")
+            print_error(f"[X] {_('error')}: {_('client_init_failed')}: {e}")
         return None, None
 
 def init_client_for_test(api_key: str, base_url: str):
@@ -345,7 +345,7 @@ def init_client_for_test(api_key: str, base_url: str):
         )
         return client
     except Exception as e:
-        print_error(_("error") + ": " + _("client_init_failed") + f": {e}")
+        print_error(f"[X] {_('error')}: {_('client_init_failed')}: {e}")
         return None
 
 def query_api(client, provider: APIProvider, user_instruction: str, locale: str = "zh_CN", personalization_manager=None, verbose: bool = True):
@@ -436,13 +436,13 @@ def query_api(client, provider: APIProvider, user_instruction: str, locale: str 
                     return command
                 else:
                     if verbose:
-                        console.print(f"[red]- {_('error')}: {_('api_response_error')}[/red]")
+                        console.print(f"[red]- [X] {_('error')}: {_('api_response_error')}[/red]")
                     return None
                     
             except Exception as e:
                 response_time = time.time() - start_time
                 if verbose:
-                    console.print(f"[red]- {_('error')}: {_('api_request_failed')}: {e} ([dim]{_('response_time').format(time=response_time)}[/dim])[/red]")
+                    console.print(f"[red]- [X] {_('error')}: {_('api_request_failed')}: {e} ([dim]{_('response_time').format(time=response_time)}[/dim])[/red]")
                 return None
                 
             finally:
@@ -516,13 +516,13 @@ def query_api(client, provider: APIProvider, user_instruction: str, locale: str 
                 return command
             else:
                 if verbose:
-                    print_error(_("error") + ": " + _("api_response_error"))
+                    print_error(f"[X] {_('error')}: {_('api_response_error')}")
                 return None
                 
         except Exception as e:
             response_time = time.time() - start_time
             if verbose:
-                print_error(f"{_('error')}: {_('api_request_failed')}: {e} ({_('response_time').format(time=response_time)})")
+                print_error(f"[X] {_('error')}: {_('api_request_failed')}: {e} ({_('response_time').format(time=response_time)})")
             return None
             
         finally:
@@ -733,15 +733,15 @@ def offer_command_retry(command: str, error_output: str) -> bool:
     from .personalization import PersonalizationManager
     
     try:
-        print_warning(f"\n{_('command_error_detected')}")
-        print_info(_('offer_retry_with_fix'))
+        print_warning(f"\n[!] {_('command_error_detected')}")
+        print_info(f"[*] {_('offer_retry_with_fix')}")
         
         response = input(f"- {_('retry_command_question')} (y/N): ").lower().strip()
         
         if response not in ['y', 'yes', '是', '确定']:
             return False
         
-        print_info(f"\n{_('analyzing_error_and_fixing')}")
+        print_info(f"\n[*] {_('analyzing_error_and_fixing')}")
         
         # Get current locale and personalization
         locale = get_current_locale()
@@ -750,7 +750,7 @@ def offer_command_retry(command: str, error_output: str) -> bool:
         # Initialize client
         client, provider = init_client()
         if not client:
-            print_error(_('failed_to_initialize_client'))
+            print_error(f"[X] {_('failed_to_initialize_client')}")
             return False
         
         # Create a prompt to fix the command based on the error
@@ -759,25 +759,25 @@ def offer_command_retry(command: str, error_output: str) -> bool:
         # Query API for fixed command
         fixed_command = query_api(client, provider, fix_instruction, locale, pm)
         if not fixed_command:
-            print_error(_('failed_to_generate_fix'))
+            print_error(f"[X] {_('failed_to_generate_fix')}")
             return False
         
         # Display the fixed command
-        print_info(f"\n{_('suggested_fix')}: {fixed_command}")
+        print_info(f"\n[*] {_('suggested_fix')}: {fixed_command}")
         
         # Ask for confirmation to execute the fixed command
         response = input(f"\n- {_('execute_fixed_command')} (y/N): ").lower().strip()
         
         if response not in ['y', 'yes', '是', '确定']:
             user_cancelled_msg = _("user_cancelled")
-            print_error(user_cancelled_msg)
+            print_error(f"[X] {user_cancelled_msg}")
             return False
         
         # Execute the fixed command
         return execute_command(fixed_command)
         
     except Exception as e:
-        print_error(f"{_('error')}: {_('retry_failed')}: {e}")
+        print_error(f"[X] {_('error')}: {_('retry_failed')}: {e}")
         return False
 
 
@@ -854,7 +854,7 @@ def execute_command(command: str) -> bool:
         platform = get_platform()
         
         # Display command prominently
-        print_info(f"\n- {_('executing_command')}:")
+        print_info(f"\n[*] {_('executing_command')}:")
         print_command(command)
         
         # Add to shell history before execution
@@ -865,7 +865,7 @@ def execute_command(command: str) -> bool:
         
         if needs_interaction:
             # For interactive commands, don't capture output - let user see prompts and provide input
-            print_info(_('interactive_command_notice'))
+            print_info(f"[*] {_('interactive_command_notice')}")
             result = platform.execute_command(command, capture_output=False)
     
         else:
@@ -938,10 +938,10 @@ def execute_command(command: str) -> bool:
                 return False
             
     except KeyboardInterrupt:
-        print_error(f"\n{_('user_interrupted')}")
+        print_error(f"\n[X] {_('user_interrupted')}")
         return False
     except Exception as e:
-        print_error(f"{_('error')}: {_('execution_error')}: {e}")
+        print_error(f"[X] {_('error')}: {_('execution_error')}: {e}")
         return False
 
 
@@ -978,37 +978,37 @@ def process_request(query: str, verbose: bool = True) -> bool:
             
         # Display generated command prominently
         if verbose:
-            print_info(f"\n{_('generated_command')}:")
+            print_info(f"\n[*] {_('generated_command')}:")
             print_command(command)
             
             # Analyze and display command
             meaning = analyze_command(command)
-            print_info(f"{_('command_meaning')}: {meaning}")
+            print_info(f"[*] {_('command_meaning')}: {meaning}")
             
             # Check safety
             is_safe, warning = check_command_safety(command)
             if is_safe:
-                print_success(f"{_('safety_check')}: {warning}")
+                print_success(f"[✓] {_('safety_check')}: {warning}")
             else:
-                print_warning(f"{_('safety_check')}: {warning}")
+                print_warning(f"[!] {_('safety_check')}: {warning}")
         else:
             # In non-verbose mode, just show the command
             print_command(command)
             is_safe, warning = check_command_safety(command)
         
         if not is_safe:
-            print_warning(_('dangerous_command_warning'))
+            print_warning(f"[!] {_('dangerous_command_warning')}")
             response = input(f"{_('confirm_dangerous_command')} ")
             if response.upper() != "YES":
                 user_cancelled_msg = _("user_cancelled")
-                print_error(user_cancelled_msg)
+                print_error(f"[X] {user_cancelled_msg}")
                 return False
         
         # Check if auto-confirm is enabled for safe commands
         auto_confirm_safe = pm.config.get('user_preferences', {}).get('auto_confirm_safe', False)
         
         if is_safe and auto_confirm_safe:
-            print_info(f"\n{_('auto_executing_safe_command')}")
+            print_info(f"\n[*] {_('auto_executing_safe_command')}")
         else:
             # Ask for execution confirmation
             print()
@@ -1016,7 +1016,7 @@ def process_request(query: str, verbose: bool = True) -> bool:
             
             if response not in ['y', 'yes', '是', '确定']:
                 user_cancelled_msg = _("user_cancelled")
-                print_error(user_cancelled_msg)
+                print_error(f"[X] {user_cancelled_msg}")
                 return False
         
         # Execute command
@@ -1024,15 +1024,15 @@ def process_request(query: str, verbose: bool = True) -> bool:
         
         if verbose:
             if success:
-                print_success(f"\n{_('task_completed')}")
+                print_success(f"\n[✓] {_('task_completed')}")
             else:
-                print_error(f"\n{_('task_failed')}")
+                print_error(f"\n[X] {_('task_failed')}")
             
         return success
         
     except KeyboardInterrupt:
-        print_error(f"\n{_('user_interrupted')}")
+        print_error(f"\n[X] {_('user_interrupted')}")
         return False
     except Exception as e:
-        print_error(f"{_('error')}: {str(e)}")
+        print_error(f"[X] {_('error')}: {str(e)}")
         return False

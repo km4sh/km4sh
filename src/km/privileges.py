@@ -177,10 +177,10 @@ class PrivilegeManager:
         # Create informative message
         sudo_command = self.get_sudo_command(command)
         
-        print(f"\n{_('sudo_required_notice')}")
-        print(f"{_('reason')}: {reason}")
-        print(f"{_('original_command')}: {command}")
-        print(f"{_('sudo_command')}: {sudo_command}")
+        print_info(f"\n[!] {_('sudo_required_notice')}")
+        print_info(f"[*] {_('reason')}: {reason}")
+        print_info(f"[*] {_('original_command')}: {command}")
+        print_info(f"[*] {_('sudo_command')}: {sudo_command}")
         print()
         
         return True, sudo_command

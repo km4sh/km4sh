@@ -5,14 +5,18 @@ Test the new configuration management features
 
 import pytest
 import os
+import sys
 import tempfile
 import json
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
+# Add src directory to path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src'))
+
 # Import our modules
-from src.km.personalization import PersonalizationManager
-from src.km.config_manager import ConfigManager, check_and_prompt_api_key
+from km.personalization import PersonalizationManager
+from km.config_manager import ConfigManager, check_and_prompt_api_key
 
 
 class TestConfigurationFeatures:

@@ -77,7 +77,7 @@ class PersonalizationManager:
                 # Merge with defaults to ensure all keys exist
                 return self._merge_configs(default_config, config)
         except (json.JSONDecodeError, IOError):
-            print(_("config_load_error"))
+            print_error(f"[X] {_('config_load_error')}")
             return default_config
     
     def save_config(self, config: Dict[str, Any] = None):
@@ -90,7 +90,7 @@ class PersonalizationManager:
                 json.dump(config, f, indent=2, ensure_ascii=False)
             return True
         except IOError:
-            print(_("config_save_error"))
+            print_error(f"[X] {_('config_save_error')}")
             return False
     
     def get_api_key(self, provider: str = None) -> Optional[str]:
@@ -294,20 +294,25 @@ class PersonalizationManager:
     
     def setup_personalization_wizard(self):
         """Interactive setup wizard for personalization"""
-        print(_("personalization_wizard_start"))
-        print("=" * 50)
+        from rich.console import Console
+        from rich.rule import Rule
+        console = Console()
+        
+        print_info(f"[*] {_('personalization_wizard_start')}")
+        console.print(Rule())
         
         # Get work environment
-        print(_("work_environment_question"))
-        print(f"1. {_('developer_programmer')}")
-        print(f"2. {_('system_administrator')}")
-        print(f"3. {_('student_learner')}")
-        print(f"4. {_('data_scientist')}")
-        print(f"5. {_('general_user')}")
-        print(f"6. {_('other')}")
+        print_info(f"[*] {_('work_environment_question')}")
+        print_info(f"1. {_('developer_programmer')}")
+        print_info(f"2. {_('system_administrator')}")
+        print_info(f"3. {_('student_learner')}")
+        print_info(f"4. {_('data_scientist')}")
+        print_info(f"5. {_('general_user')}")
+        print_info(f"6. {_('other')}")
+        console.print(Rule())
         
         try:
-            choice = input(_("enter_choice") + ": ").strip()
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
             env_map = {
                 '1': 'developer', '2': 'sysadmin', '3': 'student',
                 '4': 'data_scientist', '5': 'general', '6': 'other'
@@ -315,45 +320,48 @@ class PersonalizationManager:
             work_env = env_map.get(choice, 'general')
             self.config['personal_context']['work_environment'] = work_env
         except (EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info("[X] " + _("setup_cancelled"))
             return
         
         # Get experience level
-        print(f"\n{_('experience_level_question')}")
-        print(f"1. {_('beginner')}")
-        print(f"2. {_('intermediate')}")
-        print(f"3. {_('expert')}")
+        print_info(f"\n[*] {_('experience_level_question')}")
+        print_info(f"1. {_('beginner')}")
+        print_info(f"2. {_('intermediate')}")
+        print_info(f"3. {_('expert')}")
+        console.print(Rule())
         
         try:
-            choice = input(_("enter_choice") + ": ").strip()
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
             exp_map = {'1': 'beginner', '2': 'intermediate', '3': 'expert'}
             experience = exp_map.get(choice, 'intermediate')
             self.config['personal_context']['experience_level'] = experience
         except (EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info("[X] " + _("setup_cancelled"))
             return
         
         # Get command style preference
-        print(f"\n{_('command_style_question')}")
-        print(f"1. {_('command_style_auto')}")
-        print(f"2. {_('command_style_verbose')}")
-        print(f"3. {_('command_style_concise')}")
-        print(f"4. {_('command_style_safe')}")
+        print_info(f"\n[*] {_('command_style_question')}")
+        print_info(f"1. {_('command_style_auto')}")
+        print_info(f"2. {_('command_style_verbose')}")
+        print_info(f"3. {_('command_style_concise')}")
+        print_info(f"4. {_('command_style_safe')}")
+        console.print(Rule())
 
         try:
-            choice = input(_("enter_choice") + ": ").strip()
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
             style_map = {'1': 'auto', '2': 'verbose', '3': 'concise', '4': 'safe'}
             style = style_map.get(choice, 'auto')
             self.config['user_preferences']['command_style'] = style
         except (EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info("[X] " + _("setup_cancelled"))
             return
         
         # Get custom prompt additions
-        print(f"\n{_('custom_prompt_question')}")
-        print(_("custom_prompt_description"))
-        print(_("custom_prompt_examples"))
-        print(_("enter_custom_prompt_instructions"))
+        print_info(f"\n[*] {_('custom_prompt_question')}")
+        print_info(_("custom_prompt_description"))
+        print_info(_("custom_prompt_examples"))
+        print_info(_("enter_custom_prompt_instructions"))
+        console.print(Rule())
         
         custom_prompts = []
         try:
@@ -363,42 +371,47 @@ class PersonalizationManager:
                     break
                 custom_prompts.append(line)
         except (EOFError, KeyboardInterrupt):
-            print(_("setup_cancelled"))
+            print_info("[X] " + _("setup_cancelled"))
             return
         
         if custom_prompts:
             self.config['custom_prompts']['system_prompt_additions'] = custom_prompts
-            print_success(f"{_('added_custom_prompts').format(count=len(custom_prompts))}")
+            print_success(f"[✓] {_('added_custom_prompts').format(count=len(custom_prompts))}")
         
         # Save configuration
         self.save_config()
-        print(f"\n{_('personalization_setup_complete')}")
-        print(f"{_('config_location')}: {self.config_file}")
+        print_success(f"\n[✓] {_('personalization_setup_complete')}")
+        print_info(f"[*] {_('config_location')}: {self.config_file}")
     
     def setup_custom_prompts(self):
         """Interactive setup for custom prompts only"""
-        print_info(_("custom_prompt_wizard_start"))
-        print_info("=" * 50)
+        from rich.console import Console
+        from rich.rule import Rule
+        console = Console()
         
-        print_info(_("custom_prompt_description"))
-        print_info(_("custom_prompt_examples"))
+        print_info(f"[*] {_('custom_prompt_wizard_start')}")
+        console.print(Rule())
+        
+        print_info(f"[*] {_('custom_prompt_description')}")
+        print_info(f"[*] {_('custom_prompt_examples')}")
         
         # Show current custom prompts if any
         current_prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if current_prompts:
-            print_info(f"\n{_('current_custom_prompts')} ({len(current_prompts)}):")
+            print_info(f"\n[*] {_('current_custom_prompts')} ({len(current_prompts)}):")
         for i, prompt in enumerate(current_prompts, 1):
             print_info(f"  {i}. {prompt}")
         
-        print_info(f"\n{_('custom_prompt_options')}")
+        print_info(f"\n[*] {_('custom_prompt_options')}")
         print_info(f"1. {_('add_new_custom_prompt')}")
         print_info(f"2. {_('remove_existing_custom_prompt')}")
         print_info(f"3. {_('clear_all_custom_prompts')}")
         print_info(f"4. {_('list_all_custom_prompts')}")
         print_info(f"5. {_('exit')}")
+        console.print(Rule())
         
         try:
-            choice = input(_("enter_choice") + ": ").strip()
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
             
             if choice == '1':
                 self._add_custom_prompt()
@@ -411,77 +424,77 @@ class PersonalizationManager:
             elif choice == '5':
                 return
             else:
-                print_error(_("invalid_choice"))
+                print_error(f"[X] {_('invalid_choice')}")
                 return self.setup_custom_prompts()  # Recursive call for invalid choice
                 
         except (EOFError, KeyboardInterrupt):
-            print_info(_("setup_cancelled"))
+            print_info(f"[X] {_('setup_cancelled')}")
             return
     
     def _add_custom_prompt(self):
         """Add a new custom prompt"""
-        print_info(_("add_custom_prompt_instruction"))
+        print_info(f"[*] {_('add_custom_prompt_instruction')}")
         try:
             prompt = input("> ").strip()
             if prompt:
                 prompts = self.config.setdefault('custom_prompts', {}).setdefault('system_prompt_additions', [])
                 prompts.append(prompt)
                 self.save_config()
-                print_success(f"{_('custom_prompt_added')}: {prompt}")
+                print_success(f"[✓] {_('custom_prompt_added')}: {prompt}")
             else:
-                print_info(_("empty_prompt_ignored"))
+                print_info(f"[*] {_('empty_prompt_ignored')}")
         except (EOFError, KeyboardInterrupt):
-            print_info(_("setup_cancelled"))
+            print_info(f"[X] {_('setup_cancelled')}")
     
     def _remove_custom_prompt(self):
         """Remove an existing custom prompt"""
         prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if not prompts:
-            print_info(_("no_custom_prompts"))
+            print_info(f"[*] {_('no_custom_prompts')}")
             return
         
-        print_info(_("select_prompt_to_remove"))
+        print_info(f"[*] {_('select_prompt_to_remove')}")
         for i, prompt in enumerate(prompts, 1):
             print_info(f"  {i}. {prompt}")
         
         try:
-            choice = input(_("enter_choice") + ": ").strip()
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
             idx = int(choice) - 1
             if 0 <= idx < len(prompts):
                 removed = prompts.pop(idx)
                 self.save_config()
-                print_success(f"{_('custom_prompt_removed')}: {removed}")
+                print_success(f"[✓] {_('custom_prompt_removed')}: {removed}")
             else:
-                print_error(_("invalid_choice"))
+                print_error(f"[X] {_('invalid_choice')}")
         except (ValueError, EOFError, KeyboardInterrupt):
-            print_info(_("setup_cancelled"))
+            print_info(f"[X] {_('setup_cancelled')}")
     
     def _clear_custom_prompts(self):
         """Clear all custom prompts"""
         prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if not prompts:
-            print_info(_("no_custom_prompts"))
+            print_info(f"[*] {_('no_custom_prompts')}")
             return
         
         try:
-            confirm = input(f"{_('confirm_clear_prompts')} (y/N): ").strip().lower()
+            confirm = input(f"[?] {_('confirm_clear_prompts')} (y/N): ").strip().lower()
             if confirm in ['y', 'yes']:
                 self.config['custom_prompts']['system_prompt_additions'] = []
                 self.save_config()
-                print_success(f"{_('all_prompts_cleared')}")
+                print_success(f"[✓] {_('all_prompts_cleared')}")
             else:
-                print_info(_("operation_cancelled"))
+                print_info(f"[*] {_('operation_cancelled')}")
         except (EOFError, KeyboardInterrupt):
-            print_info(_("setup_cancelled"))
+            print_info(f"[X] {_('setup_cancelled')}")
     
     def _list_custom_prompts(self):
         """List all current custom prompts"""
         prompts = self.config.get('custom_prompts', {}).get('system_prompt_additions', [])
         if not prompts:
-            print_info(_("no_custom_prompts"))
+            print_info(f"[*] {_('no_custom_prompts')}")
             return
         
-        print_info(f"\n{_('current_custom_prompts')} ({len(prompts)}):")
+        print_info(f"\n[*] {_('current_custom_prompts')} ({len(prompts)}):")
         for i, prompt in enumerate(prompts, 1):
             print_info(f"  {i}. {prompt}")
         print_info("")
