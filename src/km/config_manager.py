@@ -7,14 +7,7 @@ import getpass
 from typing import Optional, Dict, Any
 from .personalization import PersonalizationManager
 from .i18n import _
-from .core import init_client, print_info, print_error, print_success, print_warning, print_question
-try:
-    from rich.console import Console
-    from rich.rule import Rule
-    console = Console()
-    RICH_AVAILABLE = True
-except ImportError:
-    RICH_AVAILABLE = False
+from .core import init_client, print_info, print_error, print_success, print_warning, print_question, print_separator
 
 
 class ConfigManager:
@@ -22,25 +15,18 @@ class ConfigManager:
     
     def __init__(self):
         self.pm = PersonalizationManager()
-        self.personalization_config = PersonalizationConfigManager(self)
     
     def show_main_menu(self):
         """显示主配置菜单"""
         while True:
             print_info(f"\n[*] {_('config_menu_title')}")
-            if RICH_AVAILABLE:
-                console.print(Rule(style="dim"))
-            else:
-                print("-" * 50)
+            print_separator()
             
             options = _('config_options')
             for i, option in enumerate(options, 1):
                 print_info(f"  {i}. {option}")
             
-            if RICH_AVAILABLE:
-                console.print(Rule(style="dim"))
-            else:
-                print("-" * 50)
+            print_separator()
             
             try:
                 choice = input(f"\n[?] {_('enter_choice')}: ").strip()
@@ -67,10 +53,7 @@ class ConfigManager:
         """显示API提供商配置菜单"""
         while True:
             print_info(f"\n[*] {_('api_provider_menu')}")
-            if RICH_AVAILABLE:
-                console.print(Rule(style="dim"))
-            else:
-                print("-" * 50)
+            print_separator()
             
             # 显示当前状态
             current_provider = self.pm.get_api_provider()
@@ -90,10 +73,7 @@ class ConfigManager:
             
             print_info(f"  [ ] 3. {_('available_providers')[2]}")  # Back to main menu
             
-            if RICH_AVAILABLE:
-                console.print(Rule(style="dim"))
-            else:
-                print("-" * 50)
+            print_separator()
             
             choice = input(f"\n[?] {_('enter_choice')}: ").strip()
             
@@ -111,10 +91,7 @@ class ConfigManager:
         """配置指定的API提供商"""
         provider_display = _('provider_' + provider)
         print_info(f"\n[*] {_('api_provider_config')}: {provider_display}")
-        if RICH_AVAILABLE:
-            console.print(Rule(style="dim"))
-        else:
-            print("-" * 50)
+        print_separator()
         
         # 显示当前状态
         current_key = self.pm.get_api_key(provider)
@@ -140,10 +117,7 @@ class ConfigManager:
         else:
             print_info(f"  2. {_('back_to_menu')}")
         
-        if RICH_AVAILABLE:
-            console.print(Rule(style="dim"))
-        else:
-            print("-" * 50)
+        print_separator()
         
         choice = input(f"\n[?] {_('enter_choice')}: ").strip()
         
@@ -241,10 +215,7 @@ class ConfigManager:
         """显示个性化设置菜单"""
         while True:
             print_info(f"\n[*] {_('personalization_menu')}")
-            if RICH_AVAILABLE:
-                console.print(Rule(style="dim"))
-            else:
-                print("-" * 50)
+            print_separator()
             
             # 显示当前设置概览
             summary = self.pm.get_config_summary()
@@ -263,10 +234,7 @@ class ConfigManager:
             print_info(f"  5. {_('view_full_configuration')}")
             print_info(f"  6. {_('back_to_main_menu')}")
             
-            if RICH_AVAILABLE:
-                console.print(Rule(style="dim"))
-            else:
-                print("-" * 50)
+            print_separator()
             
             try:
                 choice = input(f"\n[?] {_('enter_choice')}: ").strip()
@@ -277,25 +245,100 @@ class ConfigManager:
             if choice == '1':
                 self.pm.setup_personalization_wizard()
             elif choice == '2':
-                self.personalization_config.setup_basic_preferences()
+                # Basic preferences setup - directly use personalization manager
+                self.setup_basic_preferences()
             elif choice == '3':
-                self.personalization_config.setup_command_style()
+                # Command style setup
+                self.setup_command_style()
             elif choice == '4':
                 self.pm.setup_custom_prompts()
             elif choice == '5':
-                self.personalization_config.show_detailed_personalization_config()
+                self.show_detailed_personalization_config()
             elif choice == '6':
                 break
             else:
                 print_error(f"[X] {_('invalid_choice')}")
     
+    def setup_basic_preferences(self):
+        """Setup basic personalization preferences"""
+        print_info(f"\n[*] Basic Preferences Setup")
+        print_separator()
+        
+        # Get work environment
+        print_info(f"[*] {_('work_environment_question')}")
+        print_info(f"1. {_('developer_programmer')}")
+        print_info(f"2. {_('system_administrator')}")
+        print_info(f"3. {_('student_learner')}")
+        print_info(f"4. {_('data_scientist')}")
+        print_info(f"5. {_('general_user')}")
+        print_info(f"6. {_('other')}")
+        
+        try:
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
+            env_map = {
+                '1': 'developer', '2': 'sysadmin', '3': 'student',
+                '4': 'data_scientist', '5': 'general', '6': 'other'
+            }
+            work_env = env_map.get(choice, 'general')
+            self.pm.config['personal_context']['work_environment'] = work_env
+            self.pm.save_config()
+            print_success(f"[✓] Work environment set to: {work_env}")
+        except (EOFError, KeyboardInterrupt):
+            print_info("[X] " + _("setup_cancelled"))
+    
+    def setup_command_style(self):
+        """Setup command style preferences"""
+        print_info(f"\n[*] Command Style Setup")
+        print_separator()
+        
+        print_info(f"[*] {_('command_style_question')}")
+        print_info(f"1. {_('command_style_auto')}")
+        print_info(f"2. {_('command_style_verbose')}")
+        print_info(f"3. {_('command_style_concise')}")
+        print_info(f"4. {_('command_style_safe')}")
+        
+        try:
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
+            style_map = {'1': 'auto', '2': 'verbose', '3': 'concise', '4': 'safe'}
+            style = style_map.get(choice, 'auto')
+            self.pm.config['user_preferences']['command_style'] = style
+            self.pm.save_config()
+            print_success(f"[✓] Command style set to: {style}")
+        except (EOFError, KeyboardInterrupt):
+            print_info("[X] " + _("setup_cancelled"))
+    
+    def show_detailed_personalization_config(self):
+        """Show detailed personalization configuration"""
+        print_info(f"\n[*] Detailed Configuration")
+        print_separator()
+        
+        summary = self.pm.get_config_summary()
+        
+        print_info(f"[*] Personal Context:")
+        print_info(f"  Work Environment: {summary.get('work_environment', 'Not set')}")
+        print_info(f"  Experience Level: {summary.get('experience_level', 'intermediate')}")
+        
+        print_info(f"\n[*] Preferences:")
+        print_info(f"  Command Style: {summary.get('command_style', 'auto')}")
+        
+        print_info(f"\n[*] Custom Prompts: {summary.get('custom_prompts_count', 0)}")
+        custom_prompts = summary.get('custom_prompts', [])
+        for i, prompt in enumerate(custom_prompts, 1):
+            print_info(f"  {i}. {prompt}")
+        
+        print_info(f"\n[*] Configuration File: {summary.get('config_file')}")
+        
+        print_separator()
+        
+        try:
+            input(f"\n[?] {_('press_enter_continue')}")
+        except EOFError:
+            pass
+    
     def show_current_config(self):
-        """显示当前配置状态"""
-        print_info(f"\n[*] {_('current_config_title')}")
-        if RICH_AVAILABLE:
-            console.print(Rule(style="dim"))
-        else:
-            print("-" * 50)
+        """显示当前配置"""
+        print_info(f"\n[*] {_('current_config')}")
+        print_separator()
         
         current_provider = self.pm.get_api_provider()
         providers_status = self.pm.get_all_providers_status()
@@ -318,10 +361,7 @@ class ConfigManager:
         config_file = self.pm.config_file
         print_info(f"[*] {_('config_location')}: {config_file}")
         
-        if RICH_AVAILABLE:
-            console.print(Rule(style="dim"))
-        else:
-            print("-" * 50)
+        print_separator()
         
         try:
             input(f"\n[?] {_('press_enter_continue')}")
@@ -331,269 +371,58 @@ class ConfigManager:
 
 
 def check_and_prompt_api_key(pm: PersonalizationManager) -> Optional[str]:
-    """检查并提示输入API密钥（用于第一次运行）"""
+    """Check for API key and prompt if needed"""
+    
+    from .core import print_success, print_error, print_info, print_warning
+    
+    # Check if we have a valid API key for the current provider
     current_provider = pm.get_api_provider()
-    
-    # 检查当前提供商是否有有效的API密钥
-    if pm.has_valid_api_key(current_provider):
-        return pm.get_api_key(current_provider)
-    
-    # 检查是否有其他提供商有API密钥
-    for provider in ['deepseek', 'volcengine']:
-        if pm.has_valid_api_key(provider):
-            pm.set_api_provider(provider)
-            return pm.get_api_key(provider)
-    
-    # 没有任何API密钥，提示用户输入
-    print_warning(f"\n[!] {_('missing_api_key')}")
-    if RICH_AVAILABLE:
-        console.print(Rule(style="dim"))
-    else:
-        print("-" * 50)
-    print_info(f"[*] {_('no_api_key_detected')}")
-    print()
-    print_info(f"  1. {_('deepseek_recommended')}")
-    print_info(f"  2. {_('volcengine_doubao')}")
-    
-    while True:
-        choice = input(f"\n[?] {_('enter_choice')}: ").strip()
-        
-        if choice == '1':
-            provider = 'deepseek'
-            break
-        elif choice == '2':
-            provider = 'volcengine'
-            break
-        else:
-            print_error(f"[X] {_('invalid_choice')}")
-    
-    # 输入API密钥
-    print_info(f"\n[*] {_('enter_provider_api_key').format(provider=_('provider_' + provider))}")
-    api_key = getpass.getpass(f"[?] {_('api_key_prompt')}: ").strip()
+    api_key = pm.get_api_key(current_provider)
     
     if not api_key:
-        print_error(f"[X] {_('api_key_empty')}")
-        return None
+        print_warning(f"[!] {_('no_api_key_found').format(provider=_('provider_' + current_provider))}")
+        print_info(f"[*] {_('api_key_setup_options')}")
+        print_info(f"1. {_('enter_api_key_now')}")
+        print_info(f"2. {_('run_configuration_wizard')}")
+        print_info(f"3. {_('exit')}")
+        
+        print_separator()
+        
+        try:
+            choice = input(f"[?] {_('enter_choice')}: ").strip()
+        except EOFError:
+            print_error(f"[X] {_('setup_cancelled')}")
+            return None
+        
+        if choice == '1':
+            api_key = getpass.getpass(f"[?] {_('api_key_prompt')}: ").strip()
+            if api_key:
+                if pm.save_api_key(api_key, current_provider):
+                    print_success(f"[✓] {_('api_key_saved')}")
+                    return api_key
+                else:
+                    print_error(f"[X] {_('config_save_error')}")
+                    return None
+            else:
+                print_error(f"[X] {_('api_key_empty')}")
+                return None
+        elif choice == '2':
+            # Run configuration wizard
+            from .config_manager import ConfigManager
+            config_manager = ConfigManager()
+            config_manager.show_main_menu()
+            # After wizard, check again
+            return pm.get_api_key(current_provider)
+        else:
+            print_info(f"[X] {_('setup_cancelled')}")
+            return None
     
-    # 保存API密钥并设为当前提供商
-    if pm.save_api_key(api_key, provider):
-        pm.set_api_provider(provider)
-        print_success(f"[✓] {_('api_key_saved')}")
-        return api_key
-    else:
-        print_error(f"[X] {_('config_save_error')}")
-        return None
+    return api_key
 
 
 class PersonalizationConfigManager:
-    """Additional personalization configuration methods for ConfigManager"""
+    """Handle personalization-specific configuration"""
     
-    def __init__(self, config_manager):
-        self.cm = config_manager
+    def __init__(self, config_manager: ConfigManager):
+        self.config_manager = config_manager
         self.pm = config_manager.pm
-    
-    def setup_basic_preferences(self):
-        """设置基本个人偏好"""
-        print_info(f"\n[*] {_('basic_preferences_setup')}")
-        if RICH_AVAILABLE:
-            console.print(Rule(style="dim"))
-        else:
-            print("-" * 50)
-        
-        # 当前设置
-        current_env = self.pm.config.get('personal_context', {}).get('work_environment', '')
-        current_exp = self.pm.config.get('personal_context', {}).get('experience_level', 'intermediate')
-        
-        print_info(f"[*] {_('current_work_env')}: {current_env or _('not_set')}")
-        print_info(f"[*] {_('current_experience')}: {current_exp}")
-        print()
-        
-        # 设置工作环境
-        print_info(f"[*] {_('choose_work_environment')}:")
-        print_info(f"  1. {_('developer_programmer')}")
-        print_info(f"  2. {_('system_administrator')}")
-        print_info(f"  3. {_('student_learner')}")
-        print_info(f"  4. {_('data_scientist')}")
-        print_info(f"  5. {_('general_user')}")
-        print_info(f"  6. {_('other')}")
-        print_info(f"  7. {_('keep_current_setting')}")
-        
-        try:
-            choice = input(f"\n[?] {_('enter_choice')}: ").strip()
-            env_map = {
-                '1': 'developer', '2': 'sysadmin', '3': 'student',
-                '4': 'data_scientist', '5': 'general', '6': 'other'
-            }
-            if choice in env_map:
-                self.pm.config.setdefault('personal_context', {})['work_environment'] = env_map[choice]
-                print_success(f"[✓] {_('work_env_set_to')}: {env_map[choice]}")
-            elif choice != '7':
-                print_error(f"[X] {_('invalid_choice')}")
-                return
-        except (EOFError, KeyboardInterrupt):
-            print_info(f"[X] {_('operation_cancelled')}")
-            return
-        
-        # 设置经验水平
-        print_info(f"\n[*] {_('choose_experience_level')}:")
-        print_info(f"  1. {_('beginner_detailed')}")
-        print_info(f"  2. {_('intermediate_balanced')}")
-        print_info(f"  3. {_('expert_advanced')}")
-        print_info(f"  4. {_('keep_current_setting')}")
-        
-        try:
-            choice = input(f"\n[?] {_('enter_choice')}: ").strip()
-            exp_map = {'1': 'beginner', '2': 'intermediate', '3': 'expert'}
-            if choice in exp_map:
-                self.pm.config.setdefault('personal_context', {})['experience_level'] = exp_map[choice]
-                print_success(f"[✓] {_('experience_set_to')}: {exp_map[choice]}")
-            elif choice != '4':
-                print_error(f"[X] {_('invalid_choice')}")
-                return
-        except (EOFError, KeyboardInterrupt):
-            print_info(f"[X] {_('operation_cancelled')}")
-            return
-        
-        # 保存配置
-        if self.pm.save_config():
-            print_success(f"[✓] {_('basic_preferences_saved')}")
-        else:
-            print_error(f"[X] {_('save_config_failed')}")
-    
-    def setup_command_style(self):
-        """设置命令输出风格"""
-        print_info(f"\n[*] {_('command_style_setup')}")
-        if RICH_AVAILABLE:
-            console.print(Rule(style="dim"))
-        else:
-            print("-" * 50)
-        
-        current_style = self.pm.config.get('user_preferences', {}).get('command_style', 'auto')
-        current_level = self.pm.config.get('user_preferences', {}).get('explanation_level', 'medium')
-        current_confirm = self.pm.config.get('user_preferences', {}).get('auto_confirm_safe', False)
-        
-        print_info(f"[*] {_('current_command_style')}: {current_style}")
-        print_info(f"[*] {_('current_explanation_level')}: {current_level}")
-        print_info(f"[*] {_('auto_confirm_safe_commands')}: {_('yes') if current_confirm else _('no')}")
-        print()
-        
-        # 命令风格设置
-        print_info(f"[*] {_('choose_command_style')}:")
-        print_info(f"  1. {_('auto_intelligent')}")
-        print_info(f"  2. {_('verbose_detailed')}")
-        print_info(f"  3. {_('concise_simple')}")
-        print_info(f"  4. {_('safe_priority')}")
-        print_info(f"  5. {_('keep_current_setting')}")
-        
-        try:
-            choice = input(f"\n[?] {_('enter_choice')}: ").strip()
-            style_map = {'1': 'auto', '2': 'verbose', '3': 'concise', '4': 'safe'}
-            if choice in style_map:
-                self.pm.config.setdefault('user_preferences', {})['command_style'] = style_map[choice]
-                print_success(f"[✓] {_('command_style_set_to')}: {style_map[choice]}")
-            elif choice != '5':
-                print_error(f"[X] {_('invalid_choice')}")
-                return
-        except (EOFError, KeyboardInterrupt):
-            print_info(f"[X] {_('operation_cancelled')}")
-            return
-        
-        # 说明详细程度设置
-        print_info(f"\n[*] {_('choose_explanation_level')}:")
-        print_info(f"  1. {_('brief_minimal')}")
-        print_info(f"  2. {_('medium_balanced')}")
-        print_info(f"  3. {_('detailed_complete')}")
-        print_info(f"  4. {_('keep_current_setting')}")
-        
-        try:
-            choice = input(f"\n[?] {_('enter_choice')}: ").strip()
-            level_map = {'1': 'brief', '2': 'medium', '3': 'detailed'}
-            if choice in level_map:
-                self.pm.config.setdefault('user_preferences', {})['explanation_level'] = level_map[choice]
-                print_success(f"[✓] {_('explanation_level_set_to')}: {level_map[choice]}")
-            elif choice != '4':
-                print_error(f"[X] {_('invalid_choice')}")
-                return
-        except (EOFError, KeyboardInterrupt):
-            print_info(f"[X] {_('operation_cancelled')}")
-            return
-        
-        # 自动确认设置
-        print_info(f"\n[*] {_('auto_confirm_setting')}:")
-        print_info(f"  1. {_('yes_auto_execute')}")
-        print_info(f"  2. {_('no_always_ask')}")
-        print_info(f"  3. {_('keep_current_setting')}")
-        
-        try:
-            choice = input(f"\n[?] {_('enter_choice')}: ").strip()
-            if choice == '1':
-                self.pm.config.setdefault('user_preferences', {})['auto_confirm_safe'] = True
-                print_success(f"[✓] {_('auto_confirm_enabled')}")
-            elif choice == '2':
-                self.pm.config.setdefault('user_preferences', {})['auto_confirm_safe'] = False
-                print_success(f"[✓] {_('auto_confirm_disabled')}")
-            elif choice != '3':
-                print_error(f"[X] {_('invalid_choice')}")
-                return
-        except (EOFError, KeyboardInterrupt):
-            print_info(f"[X] {_('operation_cancelled')}")
-            return
-        
-        # 保存配置
-        if self.pm.save_config():
-            print_success(f"[✓] {_('command_style_settings_saved')}")
-        else:
-            print_error(f"[X] {_('save_config_failed')}")
-    
-    def show_detailed_personalization_config(self):
-        """显示详细的个性化配置"""
-        print_info(f"\n[*] {_('detailed_personalization_config')}")
-        if RICH_AVAILABLE:
-            console.print(Rule(style="dim"))
-        else:
-            print("-" * 50)
-        
-        # 基本信息
-        personal_context = self.pm.config.get('personal_context', {})
-        user_prefs = self.pm.config.get('user_preferences', {})
-        custom_prompts = self.pm.config.get('custom_prompts', {})
-        history = self.pm.config.get('command_history', {})
-        
-        print_info(f"[*] {_('personal_background')}:")
-        print_info(f"  [*] {_('current_work_env')}: {personal_context.get('work_environment', _('not_set'))}")
-        print_info(f"  [*] {_('current_experience')}: {personal_context.get('experience_level', 'intermediate')}")
-        common_tasks = personal_context.get('common_tasks', [])
-        if common_tasks:
-            print_info(f"  [*] {_('common_tasks')}: {', '.join(common_tasks)}")
-        avoid_commands = personal_context.get('avoid_commands', [])
-        if avoid_commands:
-            print_info(f"  [*] {_('avoid_commands')}: {', '.join(avoid_commands)}")
-        
-        print_info(f"\n[*] {_('user_preferences')}:")
-        print_info(f"  [*] {_('current_command_style')}: {user_prefs.get('command_style', 'auto')}")
-        print_info(f"  [*] {_('current_explanation_level')}: {user_prefs.get('explanation_level', 'medium')}")
-        print_info(f"  [*] {_('auto_confirm_safe_commands')}: {_('yes') if user_prefs.get('auto_confirm_safe', False) else _('no')}")
-        print_info(f"  [*] {_('preferred_language')}: {user_prefs.get('preferred_language', 'auto')}")
-        print_info(f"  [*] {_('preferred_shell')}: {user_prefs.get('preferred_shell', 'auto')}")
-        
-        print_info(f"\n[*] {_('custom_prompts')}:")
-        prompt_additions = custom_prompts.get('system_prompt_additions', [])
-        if prompt_additions:
-            for i, prompt in enumerate(prompt_additions, 1):
-                print_info(f"  {i}. {prompt}")
-        else:
-            print_info(f"  [*] {_('no_custom_prompts_set')}")
-        
-        print_info(f"\n[*] {_('command_history')}:")
-        history_status = _('history_enabled') if history.get('enabled', True) else _('history_disabled')
-        print_info(f"  [*] {_('command_history')}: {history_status}")
-        print_info(f"  [*] {_('max_entries')}: {history.get('max_entries', 100)}")
-        recent_count = len(history.get('recent_commands', []))
-        print_info(f"  [*] {_('current_entries')}: {recent_count}")
-        
-        print_info(f"\n📁 {_('config_file')}: {self.pm.config_file}")
-        
-        try:
-            input(f"\n{_('press_enter_continue')}")
-        except EOFError:
-            pass

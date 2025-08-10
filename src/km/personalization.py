@@ -294,12 +294,10 @@ class PersonalizationManager:
     
     def setup_personalization_wizard(self):
         """Interactive setup wizard for personalization"""
-        from rich.console import Console
-        from rich.rule import Rule
-        console = Console()
+        from .core import print_separator
         
         print_info(f"[*] {_('personalization_wizard_start')}")
-        console.print(Rule())
+        print_separator()
         
         # Get work environment
         print_info(f"[*] {_('work_environment_question')}")
@@ -309,7 +307,7 @@ class PersonalizationManager:
         print_info(f"4. {_('data_scientist')}")
         print_info(f"5. {_('general_user')}")
         print_info(f"6. {_('other')}")
-        console.print(Rule())
+        print_separator()
         
         try:
             choice = input(f"[?] {_('enter_choice')}: ").strip()
@@ -328,7 +326,7 @@ class PersonalizationManager:
         print_info(f"1. {_('beginner')}")
         print_info(f"2. {_('intermediate')}")
         print_info(f"3. {_('expert')}")
-        console.print(Rule())
+        print_separator()
         
         try:
             choice = input(f"[?] {_('enter_choice')}: ").strip()
@@ -345,7 +343,7 @@ class PersonalizationManager:
         print_info(f"2. {_('command_style_verbose')}")
         print_info(f"3. {_('command_style_concise')}")
         print_info(f"4. {_('command_style_safe')}")
-        console.print(Rule())
+        print_separator()
 
         try:
             choice = input(f"[?] {_('enter_choice')}: ").strip()
@@ -361,7 +359,7 @@ class PersonalizationManager:
         print_info(_("custom_prompt_description"))
         print_info(_("custom_prompt_examples"))
         print_info(_("enter_custom_prompt_instructions"))
-        console.print(Rule())
+        print_separator()
         
         custom_prompts = []
         try:
@@ -382,15 +380,13 @@ class PersonalizationManager:
         self.save_config()
         print_success(f"\n[✓] {_('personalization_setup_complete')}")
         print_info(f"[*] {_('config_location')}: {self.config_file}")
-    
+
     def setup_custom_prompts(self):
         """Interactive setup for custom prompts only"""
-        from rich.console import Console
-        from rich.rule import Rule
-        console = Console()
+        from .core import print_separator
         
         print_info(f"[*] {_('custom_prompt_wizard_start')}")
-        console.print(Rule())
+        print_separator()
         
         print_info(f"[*] {_('custom_prompt_description')}")
         print_info(f"[*] {_('custom_prompt_examples')}")
@@ -408,7 +404,7 @@ class PersonalizationManager:
         print_info(f"3. {_('clear_all_custom_prompts')}")
         print_info(f"4. {_('list_all_custom_prompts')}")
         print_info(f"5. {_('exit')}")
-        console.print(Rule())
+        print_separator()
         
         try:
             choice = input(f"[?] {_('enter_choice')}: ").strip()
@@ -426,7 +422,7 @@ class PersonalizationManager:
             else:
                 print_error(f"[X] {_('invalid_choice')}")
                 return self.setup_custom_prompts()  # Recursive call for invalid choice
-                
+                  
         except (EOFError, KeyboardInterrupt):
             print_info(f"[X] {_('setup_cancelled')}")
             return
